@@ -257,6 +257,19 @@ export async function merchant(lab: Lab, options: MerchantOptions): Promise<Repo
   const saved = loadProfile(G.profile.classId);
   if (!saved.stash.some((it) => it.id === epic.id)) problems.push('the trade was not saved');
   // (his other epic: Auto-fill cheapest pays with the best of the lesser pieces, never the epic just bought)
+  const fullStash = G.profile.stash;
+  G.profile.stash = fullStash.filter((it) => it.rarity === 'common').slice(0, 1);
+  await lab.clickOn(tileOf('.mc-wares', other.id)!);
+  await lab.clickOn(element('#merchant .mc-fill-best'));
+  await lab.step(2);
+  const autoFillStatus = element('#merchant .mc-said').textContent ?? '';
+  lines.push(`Auto-fill with a single common: "${autoFillStatus}"`);
+  moments.push(await lab.screen('merchant-fewest-short'));
+  if (!autoFillStatus.includes('more value needed') || !go.disabled) {
+    problems.push('Auto-fill did not explain why the lower-rarity offer fell short');
+  }
+  G.profile.stash = fullStash;
+  await lab.clickOn(tileOf('.mc-wares', other.id)!);
   await lab.clickOn(tileOf('.mc-wares', other.id)!);
   await lab.clickOn(element('#merchant .mc-fill-best'));
   await lab.step(2);

@@ -47,6 +47,11 @@ function initMerchant(onClose: () => void): void {
     given.clear();
     for (const id of fewestFor(G.profile, piece)) given.add(id);
     render();
+    const filled = offer(G.profile, piece, [...given]);
+    const status = $('#merchant .mc-said');
+    status.textContent = filled.enough ? '' : given.size
+      ? `Auto-fill uses lower-rarity gear only. ${shown(filled.price - filled.worth)} more value needed.`
+      : 'Auto-fill found no lower-rarity gear. Choose your offer from the stash.';
     // (what it picked shown: the best pieces head the stash, which may be scrolled down past them)
     $('#merchant .mc-stash').scrollTop = 0;
     scrollToTop($('#merchant .mc-stash'));
@@ -117,6 +122,7 @@ function render(): void {
   $('#merchant .mc-restock').textContent = `New wares in ${left} ${left === 1 ? 'run' : 'runs'}`;
   const wares = $('#merchant .mc-wares');
   wares.replaceChildren(...stock.map((it) => tile(it, 'Price', price(it), it.id === wanted, () => {
+    $('#merchant .mc-said').textContent = '';
     wanted = wanted === it.id ? null : it.id;
     render();
   })));
@@ -127,6 +133,7 @@ function render(): void {
   const stash = $('#merchant .mc-stash');
   const tradeable = p.stash.filter(takes).sort((a, b) => worth(b) - worth(a));
   stash.replaceChildren(...tradeable.map((it) => tile(it, 'Value', worth(it), given.has(it.id), () => {
+    $('#merchant .mc-said').textContent = '';
     if (given.has(it.id)) given.delete(it.id); else given.add(it.id);
     render();
   })));
