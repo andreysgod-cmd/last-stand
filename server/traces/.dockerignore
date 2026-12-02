@@ -1,4 +1,0 @@
-# (what the image builds for itself: never the local install or build)
-web/node_modules
-web/.angular
-dist
