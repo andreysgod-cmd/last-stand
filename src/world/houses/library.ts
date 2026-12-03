@@ -666,7 +666,8 @@ export function build(group: Node): Room {
     cx.textBaseline = 'top';
     ['Read here what the village', 'has learnt of every foe,', 'every boss and every hero.'].forEach((l, i) => cx.fillText(l, w / 2, 240 + i * 26, w - 30));
   });
-  framed(back, M, banner, 0, 1.75, 1.1, 1.6);
+  // Keep the frame above the wall's wainscot rail instead of letting the rail cut through its lower edge.
+  framed(back, M, banner, 0, 1.95, 1.1, 1.6);
   for (const sx of [-1, 1]) lantern(back, M, sx * 1.15, 2.55, 0, 0, 1, { ...LANTERN, intensity: 7, reach: 7 });
   // --- the west wall: two cases, the ladder on the first, a scroll rack by the front, a lantern ---
   const west = onWall(g, id, 'west');
