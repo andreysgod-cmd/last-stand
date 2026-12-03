@@ -117,7 +117,10 @@ export function loadLoadout(cls: ClassDef, gear: Gear, slot?: number): Loadout {
   const loadout = defaultLoadout(cls);
   const saved = (name: string) => read(name, loadout, known, cls.replaced);
   if (!saved(COOKIE(cls.id, style, slot)) && style) saved(COOKIE(cls.id, null, slot));
-  return fit(cls, loadout, gear);
+  const fitted = fit(cls, loadout, gear);
+  // A style saved with an empty primary slot must not leave the hero without their default attack after changing gear.
+  if (style && !fitted.mouse0) fitted.mouse0 = defaultLoadout(cls, gear).mouse0;
+  return fitted;
 }
 
 export function saveLoadout(cls: ClassDef, gear: Gear, loadout: Loadout): void {
