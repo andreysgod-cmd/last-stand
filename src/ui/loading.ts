@@ -55,8 +55,8 @@ const SMOOTH_FRAMES = 8, SMOOTH_MS = 70, MAX_WAIT_MS = 4000;
 
 // the logo's particle field gathers into the lobby's logo (a first visit opens on the hero selection screen, which
 // has none: it blows away). A plain fade instead with reduced motion, and on a device where the particles were too
-// slow before. At every quality level else (drawn by the engine, it has no context of its own to make: logoWind.ts),
-// the low levels with fewer points
+// slow before, or at Very low quality. At every other quality level it is drawn by the engine (logoWind.ts),
+// with fewer points at Low.
 const plainExit = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches || logoWindOff();
 
 /** The exit's canvas made, and the engine's wind pipelines asked for, at the boot's start, where the logo blows away

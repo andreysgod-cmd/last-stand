@@ -23,7 +23,7 @@
 // smaller point budget, and a watchdog cuts the exit short (and remembers not to run it again on
 // this device) when it still can't keep up. loading.ts falls back to a plain fade then. It's drawn by the engine
 // (Bulwark's wind.rs) with its own device, on a canvas laid over the page: no context of its own, so it blows at
-// every quality level, Low and Very low with fewer points.
+// every quality level above Very low. Very low uses the existing plain fade and creates no particle field.
 
 import { prepareWindOnEngine, windFieldOn } from '../engine';
 import { qualityLevel } from '../core/quality';
@@ -65,8 +65,9 @@ const OLD_OFF_KEY = 'last-stand.logo-wind-off';
 /** s: the loading backdrop's fade (#loading.done in index.html) */
 const BACKDROP_FADE = 0.9;
 
-/** Whether this device showed it can't run the exit smoothly (cut short on the last SLOW_LAUNCHES launches). */
+/** Whether the chosen quality or this device calls for the lightweight plain fade. */
 export function logoWindOff(): boolean {
+  if (qualityLevel() === 'verylow') return true;
   try {
     localStorage.removeItem(OLD_OFF_KEY);
     return Number(localStorage.getItem(SLOW_KEY)) >= SLOW_LAUNCHES;
