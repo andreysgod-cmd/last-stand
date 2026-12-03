@@ -7,7 +7,7 @@ import { HOUSES, type RoomId } from '../../data/houses';
 import { boards, pbrMaterialMaps, wood } from '../../core/textures';
 import {
   banner, barrel, begin, bench, BENCH_SAT, BODY, box, CANDLE, candle, chandelier, CHANDELIER_DROP, DISPLAY, drum, finish,
-  framed, hearth, keepApart, lantern, type Mats, onWall, parchment, RIDGE_UNDER, type Room, rug, sign, stool, stoolSeatOf, table, tankard,
+  framed, hearth, keepApart, lantern, type Mats, onWall, parchment, RIDGE_UNDER, ROOM_LOOK, type Room, rug, sign, stool, stoolSeatOf, table, tankard,
   writing,
 } from '../rooms';
 import { keepPotteryApart, plateShelf, potteryOn } from '../potShelf';
@@ -54,6 +54,13 @@ function crossedAxes(g: Node, M: Mats, x: number, y: number): void {
 const TOP = 0.76, WORN = 0.012;
 /** the top of the hearth's mantel shelf (m: `hearth` in rooms.ts, its opening's 1.0 high, 0.35 over it, 0.1 thick) */
 const MANTEL_TOP = 1.45;
+
+/** A warmer, brighter ambient fill keeps the dark oak readable while the hearth and candles keep their glow. */
+const tavernLook = () => ({
+  ...ROOM_LOOK,
+  hemi: { sky: 0xa8845a, ground: 0x4a3220, intensity: 0.85 },
+  envIntensity: 0.18,
+});
 
 /** The tavern: the hearth in the back wall, the bar down the east wall with its shelves of bottles and kegs, the party's
  *  round table by the hearth with its map, a long table and benches, barrels by the door, the party board beside it. */
@@ -194,6 +201,7 @@ export function build(group: Node): Room {
   // (one lost page behind the bar while the hunt shows it: world/parchments.ts)
   buildRoomParchment(g, 'tavern', 1.8, -1.4);
   return finish(id, b, {
+    look: tavernLook(),
     *seatFolk() { yield* keep.seatSteps(); },
     keeper: keep.keeper, serveAle: keep.serve, always: keep.always, tavern: () => keep,
   });
