@@ -36,6 +36,7 @@ import { colourPickerHtml, bindColourPicker, refreshColourPickers } from './colo
 import { framesUncapped, setFramesUncapped } from '../core/frameLoop';
 import { readCookie, writeCookie } from '../core/cookies';
 import { gearGlow, setGearGlow } from '../core/materials';
+import { overPanels } from '../core/input';
 import { eyesPortal, setEyesPortal } from '../core/eyesEffects';
 import { screenShakeOn, setScreenShake } from '../core/screenShake';
 import { hdrSettings, hdrStatus, onHdrChange, setHdrSettings, type HdrMode, type HdrStatus } from '../core/hdr';
@@ -369,10 +370,14 @@ export function initMenus(h: MenuHooks): void {
     if (drag?.from === 'equip') { unequip(G.profile, drag.slot); sfx.click(); endDrag(); changed(); }
   });
   // an item dragged out of the panels onto the game field is thrown on the floor (with a landing preview while held)
-  const field = (t: EventTarget | null): boolean => t === G.renderer.domElement;
+  const field = (e: DragEvent): boolean => {
+    const r = G.renderer.domElement.getBoundingClientRect();
+    return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
+      && !overPanels.at(e.clientX, e.clientY);
+  };
   document.addEventListener('dragover', (e) => {
     if (!drag) return;
-    if (field(e.target)) {
+    if (field(e)) {
       e.preventDefault();
       e.dataTransfer!.dropEffect = 'move';
       previewDrop(drag.item, floorAt(e.clientX, e.clientY));
@@ -381,10 +386,10 @@ export function initMenus(h: MenuHooks): void {
     }
   });
   document.addEventListener('dragleave', (e) => {
-    if (drag && field(e.target)) previewDrop(null);
+    if (drag && field(e)) previewDrop(null);
   });
   document.addEventListener('drop', (e) => {
-    if (!drag || !field(e.target)) return;
+    if (!drag || !field(e)) return;
     e.preventDefault();
     const { from, item } = drag;
     newIds.delete(item.id);
