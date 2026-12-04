@@ -365,21 +365,26 @@ function cardOf(d: Drop): TooltipContent {
 /** Whether a drop's name is under a point of the page: a press there is the floor's (game/village.ts lets it by). */
 export const dropNameAt = (x: number, y: number): boolean => !!dropAt(x, y);
 
-/** The drop whose label is under a point of the page, in the lobby. */
+/** The drop whose label or world shard is under a point of the page, in the lobby. */
 function dropAt(x: number, y: number): Drop | null {
-  if (G.mode !== 'menu') return null;
+  if (G.mode !== 'menu' || !floorShown()) return null;
   const l = labelAt(x, y);
-  if (!l) return null;
-  for (const d of drops.values()) if (d.label === l) return d;
-  return null;
+  if (l) for (const d of drops.values()) if (d.label === l) return d;
+  if (!meshes?.shard.visible) return null;
+  ndc.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2);
+  G.camera.updateMatrixWorld();
+  ray.setFromCamera(ndc, G.camera);
+  const instance = ray.intersectObject(meshes.shard, false)[0]?.instanceId;
+  if (instance === undefined || instance >= drops.size) return null;
+  const d = [...drops.values()][instance];
+  return d?.t >= TOSS ? d : null;
 }
 
 /** the drop the mouse is over (its card shows), and the one a press began on */
 let hovered: Drop | null = null, pressed: Drop | null = null;
 
-/** The pointer over the floor's names: the mouse's card and cursor, a click to pick one up, a tap to show its card and
- *  another to take it. Their labels are drawn on the canvas, so they take the pointer before the game does (a press
- *  on one doesn't attack). */
+/** The pointer over the floor's names or world shards: the mouse's card and cursor, a click to pick one up, a tap to
+ *  show its card and another to take it. They take the pointer before the game does (a press doesn't attack). */
 function bindPicking(): void {
   const canvas = G.renderer.domElement;
   // (only where the game field itself is under the pointer: a panel or the touch controls over a name keep it; under
