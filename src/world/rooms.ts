@@ -219,11 +219,11 @@ export function drum(g: Node, rTop: number, rFoot: number, h: number, x: number,
 }
 
 /** a candle's flame's parts, the chronicle's lectern's (`candleKit.ts`), and the soft glow round it */
-// (in fewer rows and sides than the lectern's 12 and 10: a room's dozens of candles, mostly a chandelier's, were 720
-// triangles a flame, `lab village --only sweepWithinBudgets`)
-const TONGUE = flameGeometry(CANDLE_FLAME.tongue.r, CANDLE_FLAME.tongue.h, CANDLE_FLAME.tongue.lean, 7, 8);
-const CORE = flameGeometry(CANDLE_FLAME.core.r, CANDLE_FLAME.core.h, CANDLE_FLAME.core.lean, 5, 6);
-const HALO = flameGeometry(0.03, 0.11, 0, 5, 6);
+// (round enough to read as flame rather than a faceted gem when a mantel candle is seen close; still below the
+// lectern's detail because a room has dozens of these, mostly on its chandelier)
+const TONGUE = flameGeometry(CANDLE_FLAME.tongue.r, CANDLE_FLAME.tongue.h, CANDLE_FLAME.tongue.lean, 10, 9);
+const CORE = flameGeometry(CANDLE_FLAME.core.r, CANDLE_FLAME.core.h, CANDLE_FLAME.core.lean, 8, 7);
+const HALO = flameGeometry(0.03, 0.11, 0, 8, 7);
 /** a room candle's flame against the lectern's */
 const ROOM_FLAME = 0.75;
 
