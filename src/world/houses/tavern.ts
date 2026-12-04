@@ -251,7 +251,7 @@ function drawPartyBoard(cx: CanvasRenderingContext2D, w: number, h: number): voi
     cx.beginPath(); cx.arc(0, -nh / 2 + 10, 8, 0, Math.PI * 2); cx.fill();
     cx.restore();
   };
-  notice(w * 0.5, h * 0.3, w * 0.8, h * 0.42, -0.03, 'Companions Wanted', ['Raise a party here', 'and share its code,', 'or join a friend\'s.'], 21);
+  notice(w * 0.5, h * 0.3, w * 0.8, h * 0.42, -0.03, 'Companions Wanted', ['Use the party table', 'to create a room,', 'or join a friend\'s.'], 21);
   notice(w * 0.3, h * 0.74, w * 0.46, h * 0.36, 0.06, 'Up to Four', ['Fall together,', 'rise together.'], 22);
   notice(w * 0.74, h * 0.76, w * 0.42, h * 0.32, -0.08, 'Spoils', ['Each keeps', 'their own.'], 23);
 }
