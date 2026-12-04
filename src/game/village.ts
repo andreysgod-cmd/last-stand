@@ -108,7 +108,7 @@ const HOLD_STEPS = 24;
 /** Whether `o` is used by holding (a house's door, in or out), not a press. */
 export const usedByHolding = (o: VillageObject): boolean => o.use === 'enter' || o.use === 'leave';
 /** the door being held (E or the touch Use button) and for how long (s); whether the touch Use button is held */
-let heldOn: VillageObject | null = null, held = 0, touchHeld = false;
+let heldOn: VillageObject | null = null, held = 0, touchHeld = false, pointerHeldOn: VillageObject | null = null;
 /** The touch Use button pressed (`on`) or let go: held at a door, it's held as E is. */
 export function holdUse(on: boolean): void {
   touchHeld = on;
@@ -276,9 +276,10 @@ function objectAt(x: number, y: number): VillageObject | null {
 }
 
 /** `o` used now if the hero is near it, else walked to and used as he gets there. */
-export function goUse(o: VillageObject): void {
-  if (distanceTo(o) < o.reach) { useNow(o); return; }
+export function goUse(o: VillageObject, hold = false): void {
+  if (distanceTo(o) < o.reach && !(hold && usedByHolding(o))) { useNow(o); return; }
   going = o;
+  if (hold && usedByHolding(o)) pointerHeldOn = o;
   const [x, z] = spotToUse(o);
   G.player.walkTo = new Vec3(x, 0, z);
 }
@@ -364,8 +365,14 @@ function bindPointer(): void {
     if (!o) return;
     e.preventDefault();
     e.stopPropagation();
-    goUse(o);
+    goUse(o, true);
   }, true);
+  const release = (): void => {
+    if (going && going === pointerHeldOn) { going = null; G.player.walkTo = null; }
+    pointerHeldOn = null;
+  };
+  window.addEventListener('pointerup', release, true);
+  window.addEventListener('pointercancel', release, true);
 }
 
 /** The street lamps lit for the hour as it stands, with the game frozen (photo mode's time of day, ui/photo.ts). */
@@ -459,14 +466,17 @@ export function updateVillage(dt = 0): void {
     return;
   }
   steerByClick();
-  if (!p.walkTo) going = null;
+  if (!p.walkTo && !(going && pointerHeldOn === going && distanceTo(going) < going.reach)) going = null;
   // (none named or used while E is the sit's: sat on the campfire's logs, it offered Play together over him)
   // (nor while E is another's, the tavern's mug the pointer is on: `keyTaken`)
   near = p.sitting.takesKey || keyTaken() ? null : nearest();
   // (what it opened put away by its own button: E opens it again where he stands, as he hadn't walked off it, "when I
   // press got it, I cannot press E again until I move away")
   if (opened && !hooks.shows(opened)) opened = null;
-  if (going && distanceTo(going) < going.reach) useNow(going);
+  if (going && distanceTo(going) < going.reach) {
+    if (usedByHolding(going) && pointerHeldOn === going) holdAt(going, dt);
+    else useNow(going);
+  }
   else if (near && usedByHolding(near)) holdAt(near, dt);
   else if (near && wasPressed('e')) {
     // (E again puts it away, from play, "lets add option to dismiss with E as well"; the hall's screen has a place of its own)
@@ -502,7 +512,8 @@ export function updateVillage(dt = 0): void {
 /** The door `o` held at, a frame: a hold begun by a press of E or the touch Use button there, let go before it's
  *  full, nothing; held `HOLD_TO_USE` through. */
 function holdAt(o: VillageObject, dt: number): void {
-  const down = isDown('e') || touchHeld;
+  const pointerHeld = pointerHeldOn === o;
+  const down = isDown('e') || touchHeld || pointerHeld;
   if (!down) {
     heldOn = null;
     held = 0;
@@ -511,7 +522,7 @@ function holdAt(o: VillageObject, dt: number): void {
   // (begun at this door: a key held down from before he came to it, walking up to the house, takes him in at no press)
   if (heldOn !== o) {
     held = 0;
-    heldOn = wasPressed('e') || touchHeld ? o : null;
+    heldOn = wasPressed('e') || touchHeld || pointerHeld ? o : null;
     if (!heldOn) return;
   }
   held += dt;
