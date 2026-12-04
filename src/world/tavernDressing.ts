@@ -362,7 +362,7 @@ function strip(into: number[], colours: number[], a: Vec3, b: Vec3, across: Vec3
 function bunch(herb: Herb, rng: () => number): Geometry {
   const at: number[] = [], colours: number[] = [];
   // (dense and gathered: a dozen sparse stalks read as a live frond, and from play as a few specks)
-  const stalks = 24 + Math.floor(rng() * 8), long = 0.34 + rng() * 0.12, spread = 0.06 + rng() * 0.035;
+  const stalks = 18 + Math.floor(rng() * 12), long = 0.27 + rng() * 0.13, spread = 0.045 + rng() * 0.05;
   const stalkColour = new Color(herb.stalk);
   for (let s = 0; s < stalks; s++) {
     const round = rng() * Math.PI * 2, out = spread * Math.sqrt(rng()), length = long * (0.75 + rng() * 0.3);
@@ -371,8 +371,9 @@ function bunch(herb: Herb, rng: () => number): Geometry {
     const across = new Vec3(-Math.sin(round), 0, Math.cos(round));
     strip(at, colours, foot, tip, across, 0.006, stalkColour);
     // (leaves along it, hanging from it out and down, as they dried)
-    for (let l = 0; l < 5; l++) {
-      const along = 0.22 + l * 0.15 + rng() * 0.05, base = foot.clone().lerp(tip, along);
+    const leaves = 2 + Math.floor(rng() * 4);
+    for (let l = 0; l < leaves; l++) {
+      const along = 0.18 + (l + rng() * 0.8) * 0.65 / leaves, base = foot.clone().lerp(tip, along);
       const outward = new Vec3(Math.cos(round + (rng() - 0.5) * 1.6), -0.9, Math.sin(round + (rng() - 0.5) * 1.6));
       const end = base.clone().addScaledVector(outward.normalize(), 0.04 + rng() * 0.03);
       const leaf = new Color(herb.leaves[Math.floor(rng() * herb.leaves.length)]).multiplyScalar(0.85 + rng() * 0.3);
@@ -408,15 +409,16 @@ function bunch(herb: Herb, rng: () => number): Geometry {
   return mergeGeometries([geometry, ...tied]);
 }
 
-/** Bunches of dried herbs hung under a beam, their ties at (x, y, z) and `n` along x a third of a metre apart: one
- *  mesh, each bunch a herb of its own. */
+/** Bunches of dried herbs hung under a beam, their ties around (x, y, z), unevenly along x: one mesh, each bunch a
+ *  herb of its own. */
 export function herbs(g: Node, x: number, y: number, z: number, n: number): Mesh {
   const rng = mulberry(7351), made: Geometry[] = [];
   for (let k = 0; k < n; k++) {
     const one = bunch(HERBS[k % HERBS.length], rng);
     one.rotateY(rng() * Math.PI * 2);
-    one.rotateZ((rng() - 0.5) * 0.12);
-    one.translate(x + k * 0.32 + (rng() - 0.5) * 0.06, y - 0.1, z + (rng() - 0.5) * 0.1);
+    one.rotateZ((rng() - 0.5) * 0.28);
+    one.translate(x + k * 0.32 + (rng() - 0.5) * 0.13, y - 0.08 + (rng() - 0.5) * 0.09,
+      z + (rng() - 0.5) * 0.14);
     made.push(one);
   }
   const mesh = new Mesh(mergeGeometries(made), new LitMaterial({ vertexColors: true, roughness: 0.95 }));
