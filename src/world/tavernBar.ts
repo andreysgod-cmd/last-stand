@@ -13,6 +13,8 @@ import { boxWithUV } from './props';
  *  play): a frame stained near black and fields of pale honey oak (redder, review read them as "red pleated
  *  curtains"); its top is the tables' (`Top`) */
 const FRAME_TONE = 0x2a1c12;
+/** the end faces the room's darkest corner, so it needs the same wood in a lifted tone to keep its frame readable */
+const END_FRAME_TONE = 0x5a3824;
 const FIELD_TONE = 0xc8a878;
 const FIELD_ROUGH = 0.7;
 
@@ -66,7 +68,8 @@ function fieldBox(g: Node, w: number, h: number, d: number, x: number, y: number
 /** A bar counter down the room (along z, from `from` to `to`) with its back at `x + DEEP / 2`, its front toward -x. */
 export function barCounter(g: Node, M: Mats, x: number, from: number, to: number, top: Top): void {
   const long = to - from, middle = (from + to) / 2, front = x - DEEP / 2;
-  const frame = woodTint(M.timber, FRAME_TONE), field = woodTint(M.oak, FIELD_TONE, FIELD_ROUGH);
+  const frame = woodTint(M.timber, FRAME_TONE), endFrame = woodTint(M.timber, END_FRAME_TONE);
+  const field = woodTint(M.oak, FIELD_TONE, FIELD_ROUGH);
   // (the body, behind its front)
   box(g, DEEP, HIGH - TOP_THICK + 0.07, long, x, 0, middle, M.panel);
   box(g, DEEP + PLINTH_OUT, PLINTH, long + PLINTH_OUT, x - PLINTH_OUT / 2, 0, middle + PLINTH_OUT / 2, frame);
@@ -90,9 +93,9 @@ export function barCounter(g: Node, M: Mats, x: number, from: number, to: number
   }
   // (the end toward the door, framed and fielded the same)
   const endZ = to + FRAME_OUT / 2, endWide = DEEP - STILE * 2;
-  for (const y of [frameFoot, frameTop - RAIL]) box(g, DEEP, RAIL, FRAME_OUT, x, y, endZ, frame);
+  for (const y of [frameFoot, frameTop - RAIL]) box(g, DEEP, RAIL, FRAME_OUT, x, y, endZ, endFrame);
   for (const side of [-1, 1]) {
-    box(g, STILE, frameTop - frameFoot, FRAME_OUT, x + side * (DEEP - STILE) / 2, frameFoot, endZ, frame);
+    box(g, STILE, frameTop - frameFoot, FRAME_OUT, x + side * (DEEP - STILE) / 2, frameFoot, endZ, endFrame);
   }
   fieldBox(g, endWide - FIELD_IN * 2, fieldHigh, FIELD_OUT, x, fieldFoot, to + FIELD_OUT / 2, field);
   // (the top: a thick board, its nosing rounded along the front and the end, a moulding under it)
