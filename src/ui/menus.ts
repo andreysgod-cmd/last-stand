@@ -14,7 +14,7 @@ import { WAVES } from '../data/waves';
 import { CLASSES } from '../data/classes/index';
 import { rarityOf, rarityIndex, itemPower, byValue, isTwoHanded, OFFHAND_WEAPON } from '../loot/items';
 import { SKILL_KEYS } from '../loot/loadout';
-import { equipItem, unequip, discard, discardEquipped, isFull, moveItem, resetProfile, slotsFor, storeOf } from '../loot/profile';
+import { equipItem, unequip, discard, discardEquipped, exchangeItems, isFull, moveItem, resetProfile, slotsFor, storeOf } from '../loot/profile';
 import { otherStore, type StoreId } from '../loot/stores';
 import { throwItem, floorAt, previewDrop } from '../game/groundItems';
 import { saveSlot } from '../loot/saveSlots';
@@ -367,11 +367,13 @@ export function initMenus(h: MenuHooks): void {
   for (const grid of document.querySelectorAll<HTMLElement>('#menu .store')) {
     const into = grid.dataset.store as StoreId;
     grid.addEventListener('contextmenu', (e) => e.preventDefault());
-    grid.addEventListener('dragover', (e) => { if (takesDrop(into)) e.preventDefault(); });
+    grid.addEventListener('dragover', (e) => { if (takesDrop(into, itemUnder(e.target, into))) e.preventDefault(); });
     grid.addEventListener('drop', (e) => {
       e.preventDefault();
-      if (!drag || !takesDrop(into)) return;
+      const target = itemUnder(e.target, into);
+      if (!drag || !takesDrop(into, target)) return;
       if (drag.from === 'equip') unequip(G.profile, drag.slot, into);
+      else if (target) exchangeItems(G.profile, drag.item.id, target.id);
       else moveItem(G.profile, drag.item.id, into);
       sfx.click();
       endDrag();
@@ -1009,9 +1011,9 @@ const atChest = (): boolean => panelsOpen() === 'chest';
 
 /** Whether the item dragged now may be let go on `store`'s grid: worn gear taken off, or an item of the other store
  *  (the stash's grid takes drops at the chest alone, where it shows). */
-function takesDrop(store: StoreId): boolean {
-  if (!drag || (store === 'stash' && !atChest()) || isFull(G.profile, store)) return false;
-  return drag.from === 'equip' || drag.from !== store;
+function takesDrop(store: StoreId, target?: Item): boolean {
+  if (!drag || (store === 'stash' && !atChest()) || drag.from === store) return false;
+  return !isFull(G.profile, store) || (drag.from !== 'equip' && !!target);
 }
 
 /** each store item's cell and each store's empty cells after them, kept from one render to the next: made again on
@@ -1021,6 +1023,13 @@ function takesDrop(store: StoreId): boolean {
  *  own key: taken off and put on, it is the one object in the stash's list or a slot. */
 const stashCells = new WeakMap<Item, HTMLElement>();
 const emptyCells: Partial<Record<StoreId, HTMLElement[]>> = {};
+
+/** The item cell under a drag event, if it belongs to `store`. */
+function itemUnder(target: EventTarget | null, store: StoreId): Item | undefined {
+  if (!(target instanceof Element)) return undefined;
+  const cell = target.closest('.sitem');
+  return G.profile[store].find((item) => stashCells.get(item) === cell);
+}
 
 /** An empty cell of a store. */
 function emptyCell(): HTMLElement {
@@ -1081,7 +1090,8 @@ function stashCell(it: Item): HTMLElement {
 function cellFoot(it: Item): string {
   if (!atChest()) return 'Click, right-click or drag to equip · Shift-click, or drag it onto the floor, to throw it there';
   const into = otherStore(storeOf(G.profile, it.id) ?? 'inventory');
-  const move = isFull(G.profile, into) ? `your ${into} is full` : `right-click or drag to move it to your ${into}`;
+  const move = isFull(G.profile, into) ? `your ${into} is full · drag onto an item there to exchange them`
+    : `right-click or drag to move it to your ${into}`;
   return `Click to equip · ${move} · Shift-click, or drag it onto the floor, to throw it there`;
 }
 

@@ -54,5 +54,18 @@ export function keepOverInventory(stores: Stores, size: number): number {
   return over;
 }
 
+/** Exchange one item in the inventory with one in the stash, keeping both at their current list positions. */
+export function exchangeStored(stores: Stores, itemId: string, withId: string): boolean {
+  const from = stores.inventory.some((it) => it.id === itemId) ? 'inventory'
+    : stores.stash.some((it) => it.id === itemId) ? 'stash' : null;
+  const into = stores.inventory.some((it) => it.id === withId) ? 'inventory'
+    : stores.stash.some((it) => it.id === withId) ? 'stash' : null;
+  if (!from || !into || from === into) return false;
+  const a = stores[from].findIndex((it) => it.id === itemId);
+  const b = stores[into].findIndex((it) => it.id === withId);
+  [stores[from][a], stores[into][b]] = [stores[into][b], stores[from][a]];
+  return true;
+}
+
 /** The other store: an item moved at the chest goes there. */
 export const otherStore = (store: StoreId): StoreId => (store === 'inventory' ? 'stash' : 'inventory');

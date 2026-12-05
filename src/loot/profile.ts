@@ -12,7 +12,7 @@ import { seedPr423Gear } from './pr423Gear'; // PR 423's test gear: to remove, u
 import { seedPr499Gear } from './pr499Gear'; // PR 499's test gear: to remove, unbind these lines only
 import { seedPr527Gear } from './pr527Gear'; // PR 527's test gear: to remove, unbind these lines only
 import { seedPr487Staffs } from './pr487Staffs'; // PR 487's test staffs: to remove, unbind these lines only
-import { otherStore, placeBanked, splitOldStore, type StoreId } from './stores';
+import { exchangeStored, otherStore, placeBanked, splitOldStore, type StoreId } from './stores';
 import type { Item, Profile, Slot } from '../types';
 import { emit } from '../events';
 
@@ -221,6 +221,13 @@ export function moveItem(p: Profile, itemId: string, to?: StoreId): boolean {
   const it = p[from].find((i) => i.id === itemId)!;
   p[from] = p[from].filter((i) => i !== it);
   p[into].unshift(it);
+  saveProfile(p);
+  return true;
+}
+
+/** Exchange two items held in opposite stores, even when both stores are full. */
+export function exchangeItems(p: Profile, itemId: string, withId: string): boolean {
+  if (tradeLocked.has(itemId) || tradeLocked.has(withId) || !exchangeStored(p, itemId, withId)) return false;
   saveProfile(p);
   return true;
 }

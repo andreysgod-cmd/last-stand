@@ -2,7 +2,7 @@
 // their value in their id's number, the higher the better, so an order is easy to read off the result.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { keepOverInventory, placeBanked, splitOldStore, type ItemOrder } from './stores.ts';
+import { exchangeStored, keepOverInventory, placeBanked, splitOldStore, type ItemOrder } from './stores.ts';
 import type { Item } from '../types';
 
 /** the game's sizes: 40 carried, 40 in the chest */
@@ -116,4 +116,21 @@ test('a trade over the inventory moves its newest into the stash, over its size 
   assert.deepEqual(values(stores.stash).slice(0, 2), [900, 901]);
   assert.equal(stores.stash.length, 42);
   assert.equal(keepOverInventory(stores, SIZES.inventory), 0);
+});
+
+test('items exchange between full stores without changing either count', () => {
+  const stores = { inventory: store(40), stash: Array.from({ length: 40 }, (_, i) => item(101 + i)) };
+  assert.equal(exchangeStored(stores, 'v1', 'v101'), true);
+  assert.equal(stores.inventory.length, 40);
+  assert.equal(stores.stash.length, 40);
+  assert.equal(stores.inventory.some((it) => it.id === 'v101'), true);
+  assert.equal(stores.stash.some((it) => it.id === 'v1'), true);
+});
+
+test('an exchange needs two different stores and leaves failed attempts unchanged', () => {
+  const stores = { inventory: [item(1), item(2)], stash: [item(3)] };
+  const before = values([...stores.inventory, ...stores.stash]);
+  assert.equal(exchangeStored(stores, 'v1', 'v2'), false);
+  assert.equal(exchangeStored(stores, 'v1', 'missing'), false);
+  assert.deepEqual(values([...stores.inventory, ...stores.stash]), before);
 });
