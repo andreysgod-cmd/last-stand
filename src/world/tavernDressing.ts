@@ -162,8 +162,8 @@ function bottle(form: Form, rng: () => number, moulding: Moulding = 'plain', cle
   // (a case bottle's square turned to face the room)
   if (form.sides === 4) geometry.rotateY(Math.PI / 4);
   const body = new Color(form.bodies[Math.floor(rng() * form.bodies.length)]);
-  // (clear glass tinted lighter, as thin pale glass is, the drink in it giving it its colour)
-  if (clear) body.lerp(new Color(0xd8e4d0), 0.35);
+  // (clear glass nearly colourless, as thin pale glass is: a stronger body tint made it read as milk)
+  if (clear) body.lerp(new Color(0xf2f5ec), 0.72);
   const stopper = new Color(STOPPERS[Math.floor(rng() * STOPPERS.length)]);
   const dip = body.clone().multiplyScalar(0.55);
   const top = form.outline[form.outline.length - 1][1];
@@ -270,7 +270,7 @@ export function bottles(frame: Node, shelves: readonly number[], from: number, t
   // (dull, not dead: at 0.6 it read as "fired clay or cardboard", from review)
   const matte = new LitMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.1 });
   const clear = new LitMaterial({
-    vertexColors: true, roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.3, depthWrite: false,
+    vertexColors: true, roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.16, depthWrite: false,
   });
   const meshes = [
     [glassMade, glass, 'bottles'], [matteMade, matte, 'matte bottles'], [clearMade, clear, 'clear bottles'],
