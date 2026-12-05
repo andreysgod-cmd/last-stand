@@ -287,12 +287,14 @@ export function bottles(frame: Node, shelves: readonly number[], from: number, t
 }
 
 /** What stands on the mantel, along it from its west end (m from the hearth's middle): jugs as the shelves' are,
- *  tankards, two candles, none mirrored across its middle (from review, "a staged, symmetric row"). Five tankards alike in a row read as one copied, and stood a
- *  centimetre over its top (from play, "cups on fireplace"). */
+ *  tankards, two candles, none mirrored across its middle (from review, "a staged, symmetric row"). The tankards
+ *  close the empty middle seen from the room, but vary in metal and wood so they do not read as copies. */
 const ON_THE_MANTEL: readonly { at: number; thing: 'tallJug' | 'pitcher' | 'oak' | 'brass' | 'candle' }[] = [
   { at: -0.98, thing: 'tallJug' },
   { at: -0.72, thing: 'candle' },
   { at: -0.5, thing: 'oak' },
+  { at: -0.25, thing: 'brass' },
+  { at: 0.04, thing: 'oak' },
   { at: 0.3, thing: 'brass' },
   { at: 0.62, thing: 'candle' },
   { at: 0.95, thing: 'pitcher' },
