@@ -17,7 +17,7 @@ const LIMB = { rings: 3, round: 3 };
 
 /** a crown's lumps: how many, each ball's detail (an icosahedron's: 0 is 20 faces, 1 is 80) and how lumpy, the cards
  *  round each and their size against the lump's */
-const CROWN = { lumps: 8, detail: 0, lumpy: 0.12, cards: 5, card: 1.5 };
+const CROWN = { lumps: 8, detail: 0, lumpy: 0.12, body: 1.12, cards: 5, card: 1.5 };
 /** a lump's size by its leaves' spread about its middle (their root mean square, across and up), and by a card's reach */
 const LUMP = { across: 1.3, up: 1.6, card: 0.3, flattest: 0.6 };
 /** a lump's soft normals: out from its middle, steeper up and down (`up`), tipped up by `tip` of its width */
@@ -326,8 +326,11 @@ export function simpleCrown(kind: TreeKind, seed: number): Geometry {
   const turn = new Quat(), roll = new Quat(), ahead = new Vec3(0, 0, 1);
   const ways = waysUp(SHADE.rays), width = lumps.reduce((sum, lump) => sum + lump.across * 2, 0) / lumps.length;
   lumps.forEach((lump, l) => {
+    // (the same 20 faces, grown a little into the gaps: Very low's first-person forest showed more sky and read
+    // brighter than High; adding faces would spend the triangles this geometry is meant to save)
     const ball = lumpy(shapes.icosahedron(1, CROWN.detail), CROWN.lumpy, seed * 13 + l * 7)
-      .scale(lump.across, lump.up, lump.across).translate(lump.at.x, lump.at.y, lump.at.z);
+      .scale(lump.across * CROWN.body, lump.up * CROWN.body, lump.across * CROWN.body)
+      .translate(lump.at.x, lump.at.y, lump.at.z);
     // each face a patch of the picture's middle, turned and moved its own way
     const p = ball.attributes.position, uv = ball.attributes.uv;
     for (let f = 0; f < p.count; f += 3) {
