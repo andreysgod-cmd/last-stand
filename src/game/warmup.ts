@@ -13,7 +13,8 @@ import { painted } from '../world/arena';
 import { AHEAD, handOverPaced } from '../engine/pipelinesAside';
 import { isLazyFoe, loadFoe } from '../entities/bosses';
 import { lampsLetGo } from './village';
-import { Mesh, Node, Vec3 } from '../engine/api/index.ts';
+import { BackSide, LitMaterial, Mesh, Node, Vec3 } from '../engine/api/index.ts';
+import * as shapes from '../engine/api/shapes/index.ts';
 import { G } from '../state';
 import { behindTheLobby, warmUp, type Swap, type WarmedUp } from '../core/shaders';
 import { sceneTarget } from '../core/renderer';
@@ -205,6 +206,15 @@ function skillSamples(model: string): Node[] {
   return [...impls].flatMap((impl) => named(`skill: ${impl}`, SKILL_IMPLS[impl]?.warm?.() ?? []));
 }
 
+/** A lit inward face, used by mirrored skill meshes: it asks for the cull-front lit pipeline before a fight. */
+function backfaceLitSample(): Node {
+  const sample = new Mesh(shapes.box(0.08, 0.08, 0.08), new LitMaterial({
+    color: 0x808080, roughness: 1, side: BackSide,
+  }));
+  sample.name = 'warm-up: lit back faces';
+  return sample;
+}
+
 /** what the lobby's warm-up draws besides its hero with all he can wear: made and compiled with the hero
  *  (`compileTheLobby`) */
 let lobbyExtras: Node[] = [];
@@ -230,7 +240,7 @@ export async function compileTheLobby(): Promise<void> {
   // (the other heroes' skills are theirs to warm, the foes' shots the fight's)
   const extra: Node[] = [
     ...named('cores', coreSamples()), ...named('drops', groundSamples()), ...named('swing trail', swingTrailSamples()),
-    ...skillSamples(G.player.cls.model), ...named('ping', pingSamples()),
+    ...skillSamples(G.player.cls.model), backfaceLitSample(), ...named('ping', pingSamples()),
   ];
   lobbyExtras = extra;
   await nextTask();
