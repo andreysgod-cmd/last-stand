@@ -88,7 +88,8 @@ function makePerf(column: Panel, page: HTMLElement): Perf {
   const ms = new RunLine(times, { justify: 'end', wrap: false });
   const p95 = new RunLine(times, { justify: 'end', wrap: false });
   const graph = new Panel(root, { position: 'relative', height: GRAPH_H, margin: [6, 0, 0, 0] });
-  const top = new Panel(graph, { position: 'absolute', inset: [2, 0, 'auto', 'auto'] });
+  // Keep the scale's ink inside the compact graph: the final glyph otherwise bleeds past its clipped right edge.
+  const top = new Panel(graph, { position: 'absolute', inset: [2, 3, 'auto', 'auto'] });
   const mid = new Panel(graph, { position: 'absolute', inset: [21, 0, 'auto', 'auto'] });
   const sub = new RunLine(root, { margin: [3, 0, 0, 0] });
   const list = new Panel(root, { direction: 'column', gap: 1, margin: [6, 0, 0, 0], padding: [6, 0, 0, 0],
