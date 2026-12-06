@@ -56,13 +56,15 @@ function paintGraph(d: string, colour: string, w: number, h: number) {
       c.stroke();
     }
     if (!d) return;
-    const line = new Path2D();
-    line.addPath(new Path2D(d), new DOMMatrix().scale(w / VIEW[0], h / VIEW[1]));
+    const sx = w / VIEW[0], sy = h / VIEW[1];
     c.strokeStyle = colour;
-    c.lineWidth = 1.6;
+    c.save();
+    c.scale(sx, sy);
+    c.lineWidth = 1.6 / ((sx + sy) / 2);
     c.lineJoin = 'round';
     c.lineCap = 'round';
-    c.stroke(line);
+    c.stroke(new Path2D(d));
+    c.restore();
   };
 }
 
