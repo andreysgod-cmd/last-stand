@@ -29,7 +29,9 @@ const BOARD = 0.965;
 const CHIME = 0.018;
 /** its hoops: where up it each one sits, and how wide it is (m) */
 const HOOPS = [-0.355, -0.27, -0.13, 0.13, 0.27, 0.355];
-const HOOP_WIDE = 0.028;
+const HOOP_WIDE = 0.034;
+/** how far a hoop stands proud of the staves (m): enough for its edge and shadow to read as iron, not paint */
+const HOOP_PROUD = 0.011;
 
 /** the barrel's radius at height `y` (its outline's, between its points) */
 export function barrelRadiusAt(y: number): number {
@@ -76,7 +78,8 @@ function between(): Geometry {
 
 /** a hoop at `y`: a flat iron band over the staves, as wide as `HOOP_WIDE`, following the bulge */
 function hoop(y: number): Geometry {
-  const below = radiusAt(y - HOOP_WIDE / 2) + 0.006, above = radiusAt(y + HOOP_WIDE / 2) + 0.006;
+  const below = radiusAt(y - HOOP_WIDE / 2) + HOOP_PROUD;
+  const above = radiusAt(y + HOOP_WIDE / 2) + HOOP_PROUD;
   return shapes.cylinder(above, below, HOOP_WIDE, STAVES, 1, true).translate(0, y, 0);
 }
 
