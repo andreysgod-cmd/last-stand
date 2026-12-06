@@ -25,8 +25,8 @@ const LEG_FOOT = 0.019;
 const STRETCHER = 0.012;
 const STRETCHERS_AT = [0.26, 0.34];
 /** the woods: the seat's honey oak, the legs' ruddy stain */
-const SEAT_TONE = 0xd0a068;
-const LEG_TONE = 0x9a4420;
+const SEAT_TONE = 0xe0b878;
+const LEG_TONE = 0x783218;
 
 const UP = new Vec3(0, 1, 0);
 /** a leg's or a stretcher's sides round, open at its ends (they're in the seat, the floor and the legs) */
