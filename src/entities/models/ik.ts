@@ -183,7 +183,9 @@ const OWNED_BELOW = 0.05;
 /** how fast the pelvis sinks or rises for the legs' reach at most (m/s) */
 const DROP_RATE = 1.5;
 /** the most the pelvis sinks for the stance the gait plans (leg lengths: a stalking walk's bent knees) */
-const CROUCH_MOST = 0.12;
+/** How far a planned walking stance may lower the pelvis, as a share of leg reach. A deeper allowance made a hero
+ *  squat between stair treads instead of stepping up onto the next one. */
+const CROUCH_MOST = 0.08;
 /** how far a planted foot's heel lifts at most for a shin leaning over it (rad of pitch, as `peel`'s) */
 const HEEL_MOST = 1.15;
 /** how far a planted foot's heel lifts past what the ankle's bend needs (rad: the pitch moves the ankle, and the
