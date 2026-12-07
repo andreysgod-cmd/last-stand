@@ -55,6 +55,8 @@ const seedOf = (name: string): number => {
 /** One hero's glances. */
 export class Glance {
   private readonly random: () => number;
+  /** Rangers carry their bow arm close to its backward reach at rest, so a glance turns less of their chest. */
+  private readonly chestShare: number;
   /** what he does now: waiting for the next glance, looking aside (held for `left` s), or back ahead */
   private phase: 'wait' | 'look' = 'wait';
   private left = 0;
@@ -74,6 +76,7 @@ export class Glance {
 
   constructor(private readonly j: Joints, seed: string) {
     this.random = mulberry(seedOf(seed));
+    this.chestShare = seed === 'ranger' ? GLANCE.chest * 0.8 : GLANCE.chest;
     // (the eyeballs, models/head.ts: they turn in their sockets about their own middles)
     j.head.traverse((o) => { if (o.name === 'eye') this.eyes.push(o); });
   }
@@ -138,7 +141,7 @@ export class Glance {
    *  where the pose put them as the chest turns under them (carried round, the mage's staff swung across his face). */
   private apply(): void {
     const j = this.j, y = this.turn.x, p = this.tip.x;
-    const chest = (GLANCE.chest * y * Math.abs(y)) / (Math.abs(y) + GLANCE.chestFrom), rest = y - chest;
+    const chest = (this.chestShare * y * Math.abs(y)) / (Math.abs(y) + GLANCE.chestFrom), rest = y - chest;
     _before.setFromEuler(j.chest.rotation);
     j.chest.rotation.y += chest;
     _after.setFromEuler(j.chest.rotation).invert().multiply(_before);
