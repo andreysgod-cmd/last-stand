@@ -613,9 +613,11 @@ async function overStillProblems(options: Parameters<typeof profile>[0]): Promis
   const turns = { rounds: 1, frames: 2, settle: 0 };
   const keptWith = async (overStill: boolean): Promise<number> => {
     const part: ScenePart = { name: 'a page\'s part over the paused world', change: () => undefined, overStill };
-    const before = stillCount.kept;
+    // Drawing only the page over the engine's kept scene is the expected paused path too. Counting `kept` alone
+    // mistook those frames for whole scene draws and made the check fail on the path it was meant to require.
+    const before = stillCount.kept + stillCount.over;
     await pausedAsPlayed(() => profile({ ...options, canary: false, parts: [], turns, pageParts: [part] }));
-    return stillCount.kept - before;
+    return stillCount.kept + stillCount.over - before;
   };
   const problems: string[] = [];
   if (!((await keptWith(true)) > 0)) problems.push('a page\'s part over the paused world drew the world every frame');
