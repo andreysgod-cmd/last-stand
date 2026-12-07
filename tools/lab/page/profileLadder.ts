@@ -29,8 +29,9 @@ const PAUSED_WAY = {
   name: 'canary: drawn twice, 20 ms of the page\'s work between the two',
   work: 20,
   of: 'the canary\'s canvas',
-  /** how far under the page's work less the GPU's own time its clock may read (ms): the stamps' steps, a hop */
-  slack: 3,
+  /** how far under the page's work less the GPU's own time its clock may read (ms): both drawings cross a timestamp
+   *  boundary, so two clock hops may lie outside the measured stand */
+  slack: 6,
 };
 
 /** What the ladder is asked of a profile, and what it leaves to check after. */
