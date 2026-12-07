@@ -2478,7 +2478,9 @@ export class LegIK {
     }
     _pole.set(Math.sin(kneeYaw) + (i === 0 ? 0.12 : -0.12), 0, Math.cos(kneeYaw));
     reachArm(thigh, knee, g.thigh, g.shin, target, _pole, -1);
-    if (ROM_ON && f.state !== 'plant') this.holdHip(g, f, i, target);
+    // A planted foot must leave or slide once keeping it would extend the hip past its range. Waiting until the next
+    // frame's drag check left a walking partner's rear hip five degrees past extension for one reported co-op frame.
+    if (ROM_ON) this.holdHip(g, f, i, target);
     const shinBack = this.shinBack(this.legs[i], yawNow);
     if (f.state === 'swing') f.pitch += (shinBack - f.shinBack) * f.shinShare;
     f.shinBack = shinBack;
@@ -2561,8 +2563,9 @@ export class LegIK {
     return true;
   }
 
-  /** A foot in the air keeps its hip within its ranges: its thigh is swung in or out to within the hip's abduction,
-   *  then its knee folds until the thigh is within its extension. `target` is in the hips' frame. */
+  /** A foot keeps its hip within its ranges: its thigh is swung in or out to within the hip's abduction, then its
+   *  knee folds until the thigh is within its extension. A planted foot moved by this is marked at its new place and
+   *  leaves from there, as an over-reached stance does. `target` is in the hips' frame. */
   private holdHip(g: GaitFrame, f: Foot, i: number, target: Vec3): void {
     const swung = this.holdHipSide(g, i, target);
     const folded = this.holdHipBack(g, f, i, target);
