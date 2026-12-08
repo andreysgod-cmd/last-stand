@@ -131,12 +131,14 @@ export class Geometry {
   addGroup(start: number, count: number, materialIndex = 0): void {
     this.groups.push({ start, count, materialIndex });
     this.rangeVersion++;
+    noteChanged(this);
   }
 
   /** Takes out every group. */
   clearGroups(): void {
     this.groups = [];
     this.rangeVersion++;
+    noteChanged(this);
   }
 
   /** Draws `count` indices (or vertices) from `start` alone. */
@@ -144,6 +146,7 @@ export class Geometry {
     this.drawRange.start = start;
     this.drawRange.count = count;
     this.rangeVersion++;
+    noteChanged(this);
   }
 
   /** Moves its positions by `m`, its normals and tangents turned with them; bounds made again if it had them. */
@@ -318,6 +321,7 @@ export class InstancedGeometry extends Geometry {
     if (count === this.count) return;
     this.count = count;
     this.rangeVersion++;
+    noteChanged(this);
   }
 
   /** Makes this a copy of `source`, its instance count too. */

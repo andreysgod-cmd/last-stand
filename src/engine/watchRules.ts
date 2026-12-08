@@ -70,7 +70,7 @@ function partsOfMaterial(material: AnyMaterial): object[] {
   return parts;
 }
 
-/** A geometry's attributes and its index (`geometryStamp` in draws.ts reads their versions). */
+/** A geometry's attributes and its index (`geometryStamp` in draws.ts also reads the geometry's range version). */
 function attributesOf(geometry: Geometry): Attribute[] {
   const parts: Attribute[] = Object.values(geometry.attributes);
   if (geometry.index) parts.push(geometry.index);

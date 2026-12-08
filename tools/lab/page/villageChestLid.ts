@@ -54,10 +54,9 @@ function coinsMesh(): Mesh {
   return coins;
 }
 
-/** `coins` drawn from `start` for `count`, and the engine told (it writes a mesh's range again only when asked). */
+/** `coins` drawn from `start` for `count`; the geometry's range version alone must tell the engine. */
 function rangeOf(coins: Mesh, start: number, count: number): void {
   coins.geometry.setDrawRange(start, count);
-  coins.redraw();
 }
 
 /** The frame's triangles, drawn twice so what was just hidden, shown or ranged is as it's left. */
