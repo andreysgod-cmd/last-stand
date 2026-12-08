@@ -71,6 +71,10 @@ end touch the same lines and conflict (`npm run check:sorted` holds the order; t
   (`groundShade.ts`, unit tested): the first read, a `lab eval` that marked every cell a sample point fell in, counted
   a card edge on to the sun as a line of cells. A place with no sun or no crown that casts from a shape of its own
   is a problem (nothing read), and the command refuses `--shade` where no scenario stands among trees.
+- `cursor.ts`, `pauseEsc.ts`, `spin.ts`: the lab's played pointer lock accepts a request during the trusted DevTools
+  mouse or key event it sends. Chromium's `navigator.userActivation.isActive` no longer reflects that click, so the
+  stub tracks the event dispatch itself; requests outside one are still refused. The three checks then wait for the
+  same lock rather than depending on the browser's user-activation flag.
 - `darkSpecks.ts`, `upscaleSpecks.ts`: `lab upscale`'s dark specks, pixels with no light among lit ones over the
   frame's lower half. Its first ring, a mean of eight points, counted every dark line (a letter's outline, a gap
   between boards: 6,054 in a million with the fault fixed), so every point of the ring must be lit; and over the

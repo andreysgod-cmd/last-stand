@@ -146,6 +146,16 @@ export function noCapture() {
   // process, a frame or more after the page asked)
   const lock = { on: false, element: null, at: { x: 0, y: 0 }, late: false, held: 0 };
   window.__labLock = lock;
+  // Chromium no longer reports `navigator.userActivation.isActive` for the trusted DevTools click the lab sends.
+  // Keep the same rule ourselves: a request is allowed only in the dispatch of a real mouse press or key press.
+  let activated = false;
+  const activate = (event) => {
+    if (!event.isTrusted) return;
+    activated = true;
+    queueMicrotask(() => { activated = false; });
+  };
+  window.addEventListener('mousedown', activate, true);
+  window.addEventListener('keydown', activate, true);
   // (where the mouse was at its last event of each kind, and at its last of any: a move's movement is from its kind's)
   const seen = {};
   let mouse = { x: 0, y: 0 };
@@ -160,7 +170,7 @@ export function noCapture() {
   const take = function () {
     window.__lockAttempts++;
     if (!lock.on) return Promise.resolve();
-    if (!navigator.userActivation.isActive) {
+    if (!activated) {
       return Promise.reject(new DOMException('no click or key the player made just now', 'NotAllowedError'));
     }
     lock.element = this;
