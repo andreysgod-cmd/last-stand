@@ -144,10 +144,15 @@ function stands(): Stand[] {
   ];
   COTTAGES.forEach((cottage, index) => list.push({ name: `cottage ${index}'s door`, go: (lab) => atDoor(lab, cottage) }));
   for (const house of Object.values(HOUSES)) {
-    list.push({ name: `the ${house.name}'s room from above`, go: (lab) => inRoom(lab, house.id) });
+    list.push({ name: `the ${house.roomName ?? house.name}'s room from above`, go: (lab) => inRoom(lab, house.id) });
   }
   list.push({ name: 'the crypt', go: (lab) => inBiome(lab, 'crypt') });
   list.push({ name: 'the Thornwood', go: (lab) => inBiome(lab, 'forest') });
+  const names = new Set<string>();
+  for (const stand of list) {
+    if (names.has(stand.name)) throw new Error(`lab: tour: two stands are named "${stand.name}"`);
+    names.add(stand.name);
+  }
   return list;
 }
 

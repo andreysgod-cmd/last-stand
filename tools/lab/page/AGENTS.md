@@ -337,7 +337,9 @@ end touch the same lines and conflict (`npm run check:sorted` holds the order; t
   is drawn twice at one moment (`drawFrame`), the eye's adaptation held, and the two held to each other: held by
   `G.paused` instead, a stand over the shoulder showed the pause menu. A door's stand is set up once and then turned:
   `inVillage` again left a run already left, its Escape opening the lobby's pause menu. A module an A/B's other
-  commit hasn't got (the engine's API) isn't imported here. `--canary` hides the hero for the second draw.
+  commit hasn't got (the engine's API) isn't imported here. A house's room uses `roomName` where it has one, so the
+  Hall of Records and the living room do not share the Homestead's name; duplicate stand names stop the command before
+  one picture can overwrite another. `--canary` hides the hero for the second draw.
 - `trail.ts`: the trail is read with the engine's bloom out (`TUNE.bloom` 0): the game's `holdBloom` holds three's
   passes alone, and the trail was read with its glow.
 - `twins.ts`: the compiles' canary is a material of a blending, side and depth none else has together (as `compiles`'s):
