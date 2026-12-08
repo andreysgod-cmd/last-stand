@@ -148,6 +148,9 @@ function tidy(): void {
   for (const old of [...coming.keys()]) {
     if (!inUse(old)) coming.delete(old);
   }
+  // A size or quality switch can leave only unsent jobs for the old scale. Dropping those jobs must also finish the
+  // shared picture wait: no worker result will arrive to call `allCome` for them.
+  allCome();
 }
 
 /** The pieces come at `ratio` since its last set are shown: kept, and painted by their panels in the frame after. */

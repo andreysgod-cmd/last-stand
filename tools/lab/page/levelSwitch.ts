@@ -163,10 +163,7 @@ export async function measureLevelSwitch(lab: Lab, options: LevelSwitchOptions):
     const start = await switchTo(lab, stops[0], null);
     lines.push(`started at ${nameOf(stops[0])} (${start.frames} frames to draw whole)`);
     let from = stops[0];
-    // (on a dense screen a picture after a switch never comes: the kit's wait for its pictures, `picturesLoaded`,
-    // doesn't end there, on main neither (VictorZakharov/last-stand#1268), so such a run pictures nothing)
-    const pictured = onDenseScreen() ? null : moments;
-    if (!pictured) lines.push('a dense screen: no frame pictured');
+    const pictured = moments;
     if (options.canary && !onDenseScreen()) problems.push(CANARY_NEEDS_DENSE);
     for (const stop of stops.slice(1)) {
       const done = await switchTo(lab, stop, pictured);
