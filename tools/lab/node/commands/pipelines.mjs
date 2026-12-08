@@ -9,7 +9,8 @@ const FRAMES = 120;
 export default {
   summary: 'the engine\'s scene pipelines the boot asks for, step by step and by kind (whole, after the depth, '
     + 'depth first, shadow, sprites), against those the lobby\'s frames then draw with: what the loading screen '
-    + 'waits for that nothing draws, and every house\'s room handed over again once its folk are seated (none '
+    + 'waits for that nothing draws, and every house\'s folk seated for the check before its room is handed over '
+    + 'again (none '
     + 'may ask for a pipeline anew); and the scene booted at its level\'s share of the screen',
   help: 'the engine\'s scene pipelines asked for under the loading screen (src/engine/pipelinesAside.ts), each '
     + 'boot step\'s by kind, and how many of them the lobby\'s frames draw with; the loading screen waits for every '
@@ -22,8 +23,9 @@ export default {
     },
     canary: {
       kind: 'switch',
-      help: 'what was drawn forgotten and no frame drawn: every pipeline must read as never drawn; and a hidden '
-        + 'mesh of a look of its own hung in the library once its folk are seated, which must be named',
+      help: 'what was drawn forgotten and no frame drawn: every pipeline must read as never drawn; and, after the '
+        + 'check seats the houses\' folk even on a cold boot, a hidden mesh of a look of its own hung in the library '
+        + 'must be named',
     },
     ...COMMON_OPTIONS,
   },

@@ -17,6 +17,7 @@ import { shareNow } from './sceneShare';
 import { askerOf } from './askers';
 import { heldTheBootCanary } from './pipelinesHeld';
 import { folkHandedOver } from './pipelinesFolk';
+import { seatEveryFolk } from '../../../src/game/rooms';
 import type { Lab, Report } from './lab';
 
 /** The census, where the tree keeps one (a tree before it: none, as an A/B's other side may be). */
@@ -202,6 +203,9 @@ export async function pipelinesCensus(lab: Lab, options: PipelinesOptions): Prom
   } else if (drawn.length === 0) {
     problems.push('the lobby drew with none of the pipelines asked for: nothing was measured');
   }
+  // A cold lab boot leaves the houses' folk for their first visit, as play does. Seat them here before judging the
+  // room after seating; otherwise the check failed on the state it had not yet arranged.
+  await seatEveryFolk();
   const folk = folkHandedOver(options.canary);
   lines.push(...folk.lines);
   problems.push(...folk.problems);
