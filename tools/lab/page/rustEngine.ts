@@ -86,6 +86,8 @@ const BOSS_AHEAD = 7;
 const BOSS_RISE_FRAMES = 300;
 /** the frames a level switched to is given to settle in */
 const LEVEL_FRAMES = 30;
+/** One run-shaped layout for every rust stand, so a new boot cannot change the scene being compared. */
+const PROP_ROLL_SEED = 1249;
 
 /** What the engine draws over its frame (the world's labels, the outline: core/renderer.ts `overFrame`): how many
  *  labels and what's outlined, on the page's one canvas. */
@@ -122,6 +124,8 @@ const TURN_FRAMES = 30;
 async function stand(lab: Lab, command: RustCommand): Promise<string> {
   for (const [path, values] of Object.entries(command.tune)) window.__tune?.(path, values);
   await standAt(lab, command);
+  G.arena.rollProps(PROP_ROLL_SEED);
+  await lab.step(2);
   if (command.turned !== undefined) {
     faceCamera((command.turned * Math.PI) / 180 - Math.PI);
     await lab.step(TURN_FRAMES);
