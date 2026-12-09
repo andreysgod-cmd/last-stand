@@ -13,7 +13,7 @@ import { painted } from '../world/arena';
 import { AHEAD, PIPELINES, handOverPaced, pipelinesOf } from '../engine/pipelinesAside';
 import { isLazyFoe, loadFoe } from '../entities/bosses';
 import { lampsLetGo } from './village';
-import { Mesh, Node, Vec3 } from '../engine/api/index.ts';
+import { BackSide, LitMaterial, Mesh, Node, Vec3, box } from '../engine/api/index.ts';
 import { G } from '../state';
 import { behindTheLobby, warmUp, type Swap, type WarmedUp } from '../core/shaders';
 import { sceneTarget } from '../core/renderer';
@@ -353,7 +353,8 @@ function fightParts(): Part[] {
     name: 'shots',
     build() {
       const samples = [...named('spore orb', [sporeOrbSample()]), ...named('rift bolts', riftBoltSamples()),
-        ...named('vine', vineSamples())];
+        ...named('vine', vineSamples()),
+        ...named('back-faced lit surface', [new Mesh(box(1, 1, 1), new LitMaterial({ side: BackSide }))])];
       return { compile: samples, objects: samples, drawn: [], outlined: [], done: () => undefined };
     },
   };
