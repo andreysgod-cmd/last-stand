@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { UI_STATES, UI_STATES_DIR, uiStatesIn } from '../node/commands/ui.mjs';
+import { UI_STATES, UI_STATES_DIR, runUiState, uiStatesIn } from '../node/commands/ui.mjs';
 import { OUT } from '../node/paths.mjs';
 
 /** A folder of its own under the lab's out/, for modules a test writes, emptied first. */
@@ -55,4 +55,24 @@ test('a folder\'s states read in their order, two at one place or one with none 
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
+});
+
+test('one hung state is named, bounded and closes its page', async () => {
+  let closed = false;
+  const side = {
+    command: () => new Promise(() => undefined),
+    closePage: async () => { closed = true; },
+  };
+  await assert.rejects(runUiState(side, 'hudTouch', {}, 5), /ui: hudTouch did not finish within 5 ms/);
+  assert.equal(closed, true);
+});
+
+test('one completed state returns without closing its page', async () => {
+  let closed = false;
+  const side = {
+    command: async () => 'done',
+    closePage: async () => { closed = true; },
+  };
+  assert.equal(await runUiState(side, 'lobby', {}, 50), 'done');
+  assert.equal(closed, false);
 });

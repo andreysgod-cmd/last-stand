@@ -42,6 +42,27 @@ export function uiStatesIn(folder) {
 /** the UI's states `ui` pictures, in the order it runs them: the lobby's, then the run's (page/uiStates) */
 export const UI_STATES = uiStatesIn(UI_STATES_DIR);
 
+/** How long one state may hold the run before it is named and stopped (three minutes on a slow phone). */
+export const UI_STATE_TIMEOUT_MS = 180_000;
+
+/** Runs one UI state with a bound of its own, closing its page if it hangs. */
+export async function runUiState(side, state, command, timeoutMs = UI_STATE_TIMEOUT_MS) {
+  let timer;
+  const duration = timeoutMs < 1000 ? `${timeoutMs} ms` : `${(timeoutMs / 1000).toFixed(0)} seconds`;
+  const timeoutError = labError(`ui: ${state} did not finish within ${duration}`);
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(timeoutError), timeoutMs);
+  });
+  try {
+    return await Promise.race([side.command('ui', command), timeout]);
+  } catch (error) {
+    if (error === timeoutError) await side.closePage();
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** `lab ui`, as the command line reads it and each side runs it (node/commands/AGENTS.md). */
 export default {
   summary: 'pictures the UI in its states (the lobby, the stash, tooltips, the dialogs, the hero selection screen, '
@@ -130,7 +151,7 @@ export default {
       for (const state of states) {
         const hdr = Boolean(options.hdr);
         const command = { state, hdr, cost: Boolean(options.cost), canary, reports: service?.url };
-        const report = await side.command('ui', command);
+        const report = await runUiState(side, state, command);
         const read = state === 'bugReport' ? await checkReportSent(report, service, canary) : report;
         reports.push(withAsks(read, state, side.production.take(), canary));
       }
