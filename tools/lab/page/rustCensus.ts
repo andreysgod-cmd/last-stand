@@ -139,6 +139,11 @@ function nameOf(node: Node, scene: Node): string {
   return node.parent && node.parent !== scene ? `${node.parent.name || '?'} > ${own}` : own;
 }
 
+/** A merged draw set whose source pieces may be shown when the merged node is hidden, so it cannot be isolated. */
+function coupledPlace(name: string): boolean {
+  return name.includes(' still:') || name.includes(' as one');
+}
+
 /** what the places of one name take of a frame, summed */
 interface Taken extends Drawn {
   /** how many places have the name */
@@ -160,21 +165,30 @@ function placeLine(name: string, sum: Taken): string {
 export function byPlace(lab: Lab, scene: Node): string[] {
   const all = drawnNow(lab);
   const taken = new Map<string, Taken>();
+  const coupled = new Set<string>();
   for (const node of placesUnder(scene)) {
+    const name = nameOf(node, scene);
+    if (coupledPlace(name)) {
+      coupled.add(name);
+      continue;
+    }
     node.visible = false;
     const without = drawnNow(lab);
     node.visible = true;
-    const name = nameOf(node, scene);
     const sum = taken.get(name) ?? { draws: 0, triangles: 0, nodes: 0 };
     sum.draws += all.draws - without.draws;
     sum.triangles += all.triangles - without.triangles;
     sum.nodes++;
     taken.set(name, sum);
   }
+  // Consume the final node's restore before another stand reads the bridge's counters. Leaving that visibility
+  // change pending made the next stand inherit the restored village's triangles.
+  drawnNow(lab);
   const rows = [...taken].filter(([, sum]) => sum.draws !== 0 || sum.triangles !== 0);
   rows.sort((a, b) => b[1].draws - a[1].draws || b[1].triangles - a[1].triangles || a[0].localeCompare(b[0]));
   const said = rows.map(([name, sum]) => placeLine(name, sum));
+  const notAlone = [...coupled].sort().map((name) => `    not measured alone (a merged draw set): ${name}`);
   const frame = `the frame's ${all.draws} draws and ${all.triangles} triangles`;
   const head = `  what each place under the scene takes of ${frame}, hidden in turn:`;
-  return [head, ...said];
+  return [head, ...said, ...notAlone];
 }
