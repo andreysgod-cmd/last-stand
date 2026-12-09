@@ -380,8 +380,6 @@ export const SETTLE_FRAMES = 90;
 const UNHURT = 1e6;
 /** the life a foe is given, so that no arrow kills it */
 const UNKILLED = 1e5;
-/** the most an arrow ends from a foe's edge and still counts as having struck it */
-const STRUCK_REACH = 0.8;
 /** the eight ways round, as the keys held for each */
 const ROUND = [['w'], ['w', 'd'], ['d'], ['d', 's'], ['s'], ['s', 'a'], ['a'], ['a', 'w']];
 
@@ -1211,8 +1209,8 @@ const play = {
   seen: new WeakSet<Projectile>(),
   /** the Rootmother's branches counted as come down */
   branches: new WeakSet<object>(),
-  /** where this frame's friendly arrows ended */
-  ended: [] as XZ[],
+  /** foes whose friendly projectiles called their hit callback this frame */
+  struck: [] as number[],
   /** each foe's shown attack and how far through it was last frame */
   attacks: new Map<number, { action: unknown; share: number }>(),
   /** the chunks of lava and the vines in the scene last frame, a chunk with where it was */
@@ -1220,15 +1218,29 @@ const play = {
   vines: new WeakSet<Node>(),
 };
 
-/** Notes where each friendly arrow ends, to tell an arrow that struck a foe on this game's screen. */
+type Mutable<T> = { -readonly [K in keyof T]: T[K] };
+
+/** Notes the foes each friendly projectile actually tells it hit. */
 function watchArrows(): void {
   const proto = Projectile.prototype as Projectile & { labWatched?: boolean };
   if (proto.labWatched) return;
   proto.labWatched = true;
-  const kill = proto.kill;
-  proto.kill = function (this: Projectile) {
-    if (!this.hostile) play.ended.push([this.pos.x, this.pos.z]);
-    return kill.call(this);
+  const update = proto.update;
+  proto.update = function (this: Projectile, dt: number) {
+    const shot = this as Mutable<Projectile>;
+    const onHit = shot.onHit;
+    if (!this.hostile && onHit) {
+      shot.onHit = (target, projectile) => {
+        const foe = target as Enemy;
+        if (!foe.standIn) play.struck.push(foe.id);
+        onHit(target, projectile);
+      };
+    }
+    try {
+      return update.call(this, dt);
+    } finally {
+      shot.onHit = onHit;
+    }
   };
 }
 
@@ -1667,7 +1679,7 @@ function sampleNow(): Sample {
     sample.chat = chatNow();
     if (!play.samples.length) Object.assign(sample, { said: SAID, escAt: ESC_AT, quiet: QUIET });
   }
-  play.ended = [];
+  play.struck = [];
   return sample;
 }
 
@@ -1770,17 +1782,9 @@ function playoutNow(): Sample['playout'] {
   return clock ? { behind: clock.behind, rate: clock.rate, held: clock.held } : null;
 }
 
-/** The foes this frame's arrows ended on, as this game shows them: the body nearest where each ended, none where
- *  that's a partner's stand-in (friendly fire, game/friendlyFire.ts: the host the foe chases stands beside it). */
+/** The foes this frame's friendly projectiles actually told their hit callbacks they struck. */
 function struckFoes(): number[] {
-  const struck: number[] = [];
-  for (const [x, z] of play.ended) {
-    const off = (enemy: Enemy): number => Math.hypot(enemy.pos.x - x, enemy.pos.z - z) - enemy.radius;
-    const near = G.enemies.filter((enemy) => off(enemy) < STRUCK_REACH).sort((a, b) => off(a) - off(b));
-    const body = near[0];
-    if (body && !body.standIn) struck.push(body.id);
-  }
-  return struck;
+  return [...play.struck];
 }
 
 /** What a hero's hooks saw of the frame: the action it was posed in, and the skills it landed. */
