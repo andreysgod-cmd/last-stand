@@ -1579,6 +1579,8 @@ export function* warriorSteps(look: HeadSpec = headFor('warrior')): ModelSteps {
   const grasp: LowerGrip = { held: false, free: false, short: 0, past: 0, into: 0 };
   /** each hand's slant on its handle this frame (rad, armIK.ts) */
   let slantR = 0, slantL = 0;
+  /** A lower hand on a long haft can lie more loosely across it than the upper power grip. */
+  const LOWER_GRIP_SLANT = 0.72;
   /** what the standing hold's solves remembered as each arm's sit began, for it to take up again (`recall`) */
   let standR: ArmMemory | null = null, standL: ArmMemory | null = null;
   /** the slant a swing through the eyes holds each fist's handle at (rad, `ViewSwing.slant`), kept while its hold fades */
@@ -4148,7 +4150,7 @@ export function* warriorSteps(look: HeadSpec = headFor('warrior')): ModelSteps {
           // into his chest, and its elbow went over to its other side in a frame, his hand 41 cm)
           _cur.add(_letS.set(0, 0, 1).transformDirection(root.matrixWorld).multiplyScalar(EASE_AHEAD * j.root.scale.x * Math.sin(Math.PI * k)));
         }
-        const fit = easing && k < 0.5 ? solveArm(j, true, { wrist: _cur, hand: _fq, pole: _pw, body, maxMove: EASE_ELBOW / j.root.scale.x }) : solveArm(j, true, { wrist: _cur, hand: _fq, roll: { axis: _hd, range: easing ? 1.1 * k : 1.1, at: _gw }, pole: _pw, body: fp ? undefined : body, slant: SLANT, slantOnHandle: true, glide: 1, shoulder, flexion: GRIPPED_FLEXION, maxMove: pickKeyed ? EASE_ELBOW / j.root.scale.x : undefined });
+        const fit = easing && k < 0.5 ? solveArm(j, true, { wrist: _cur, hand: _fq, pole: _pw, body, maxMove: EASE_ELBOW / j.root.scale.x }) : solveArm(j, true, { wrist: _cur, hand: _fq, roll: { axis: _hd, range: easing ? 1.1 * k : 1.1, at: _gw }, pole: _pw, body: fp ? undefined : body, slant: LOWER_GRIP_SLANT, slantOnHandle: true, glide: 1, shoulder, flexion: GRIPPED_FLEXION, maxMove: pickKeyed ? EASE_ELBOW / j.root.scale.x : undefined });
         slantL = fit.slant;
         _up.applyAxisAngle(_hd, fit.roll);
         // (a grip out of reach for a frame or two is held through: a hand doesn't let go for 50 ms; and while the hand
