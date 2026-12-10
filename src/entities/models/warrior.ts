@@ -1227,7 +1227,7 @@ export function* warriorSteps(look: HeadSpec = headFor('warrior')): ModelSteps {
   let tailName = '', tailT = 0;
   yield;
   // (whether the fade under way is a two-hander's way back to its guard out of a move, placed by the weapon)
-  let backOut = false;
+  let backOut = false, backFromGround = false;
   yield;
   // (the foe an overhead blow comes down on this frame, `AnimState.strike`)
   let strikeOn: Struck | null = null;
@@ -2656,6 +2656,7 @@ export function* warriorSteps(look: HeadSpec = headFor('warrior')): ModelSteps {
   /** A cut out of a two-handed move (third person): the way back to the guard leaves from the weapon as last drawn. */
   function backFrom(): void {
     BACK_AT.copy(DRAWN_AT); BACK_TURN.copy(DRAWN_TURN); BACK_POLE.copy(DRAWN_POLE);
+    backFromGround = lastName === 'chop' || lastName === 'smite';
     backOut = true;
   }
 
@@ -2674,7 +2675,10 @@ export function* warriorSteps(look: HeadSpec = headFor('warrior')): ModelSteps {
     _backQ.copy(GUARD_TURN).slerp(BACK_TURN, 1 - Math.pow(1 - e, BACK_EASE.late));
     _backDir.set(0, 1, 0).applyQuaternion(_backQ);
     _backFlat.copy(FLAT_IN_GRIP).applyQuaternion(_backQ);
-    _backPole.copy(GUARD_POLE).lerp(BACK_POLE, e);
+    // A ground blow can finish with an almost straight arm, where the drawn elbow lies on the shoulder-to-wrist
+    // line and gives IK no stable side. Fade from the authored ground pole instead; it keeps a side as the arm
+    // straightens and stops the greatsword flipping on the first frame back.
+    _backPole.copy(GUARD_POLE).lerp(backFromGround ? SM_POLE : BACK_POLE, e);
     holdInChest(ARM_R, _hw1, _backDir, _backPole, 1, _backFlat);
   }
 
