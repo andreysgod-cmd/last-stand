@@ -11,13 +11,17 @@ export const GROUND_LEVELS = [ARENA.daisHeight, STEP, 0];
 export const GROUND_EDGES = [ARENA.daisHalf, ARENA.daisHalf + 0.7];
 
 export function groundHeight(x: number, z: number): number {
-  return Math.max(daisAt(Math.max(Math.abs(x), Math.abs(z))), reliefAt(x, z));
+  const dais = daisAt(Math.max(Math.abs(x), Math.abs(z)));
+  return relief ? Math.max(dais, reliefAt(x, z)) : dais;
 }
 
 /** The highest floor any part of a ball `r` across its middle over (x, z) is over: what it rests on, overhanging a
  *  step's edge (the levels' squares are nearer the middle the higher they are). */
 export function groundUnder(x: number, z: number, r: number): number {
-  return Math.max(daisAt(Math.max(Math.abs(x), Math.abs(z)) - r), reliefAt(x, z));
+  const dais = daisAt(Math.max(Math.abs(x), Math.abs(z)) - r);
+  // Most arenas have no relief. Ragdolls ask this for every point on every solver pass, so keep that hot path to
+  // the square-floor comparisons instead of entering the relief sampler and taking another maximum.
+  return relief ? Math.max(dais, reliefAt(x, z)) : dais;
 }
 
 /** What lies on the floor that feet step onto (a biome's: the forest's roots), as the height of its top over a grid
