@@ -32,6 +32,7 @@ import { HoodCloth, evenly, spaced } from './hood';
 import { Dye } from './dye';
 import { ItemGlows } from './itemGlow';
 import { SCHOOLS } from '../../data/schools';
+import { CAMERA } from '../../data/balance';
 import type { ActionState, AnimState, Gear, Model } from '../../types';
 import { built, type ModelSteps } from './steps';
 import { tunable } from '../../core/tuning';
@@ -1625,6 +1626,8 @@ export function* mageSteps(look: HeadSpec = headFor('mage')): ModelSteps {
       }
     },
     reset: () => { legs.reset(); fade.reset(); for (const c of cloths) c.reset(); hood.reset(); },
+    // Keep first-person arms out of the world's exposure sample without changing their framing.
+    armsFov: () => CAMERA.first.fov,
     firstPerson: (on) => { fp = on; },
     dispose() {
       kit.dispose();

@@ -30,6 +30,7 @@ import { fromEyes, dirFromEyes, toEyes } from '../viewModel';
 import { angleDamp, clamp, damp, lerp, smooth, TAU } from '../../util';
 import { built, type ModelSteps } from './steps';
 import { groundHeight } from '../../world/ground';
+import { CAMERA } from '../../data/balance';
 import { Dye } from './dye';
 import { ItemGlows, drawnIn } from './itemGlow';
 import type { AnimState, Fist, Model } from '../../types';
@@ -1386,6 +1387,8 @@ export function* rangerSteps(look: HeadSpec = headFor('ranger')): ModelSteps {
     },
     // (by a fire, the bow let go of on the floor and taken again: `layBow`)
     sitHands: (floor: boolean) => ({ before: 0, after: floor && hasBow ? BOW_SIT.hands : 0 }),
+    // Keep first-person arms out of the world's exposure sample without changing their framing.
+    armsFov: () => CAMERA.first.fov,
     firstPerson(on) { fp = on; }, reset() { legs.reset(); aimT = 0; raise = 0; strung = 0; fetchFrom = -1; kHook = -1; stowT = -1; },
     setGear(gear) { hasBow = !!gear.weapon; bow.group.visible = hasBow; cap.visible = gear.helm; for (const h of head.hair.slice(1)) h.visible = !gear.helm; glows.set(gear); },
     dispose() { kit.dispose(); disposeGeometries(root, arrowGeometry()); },
