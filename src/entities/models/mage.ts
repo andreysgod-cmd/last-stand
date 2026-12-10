@@ -1023,6 +1023,8 @@ export function* mageSteps(look: HeadSpec = headFor('mage')): ModelSteps {
   // the floor); aimed, the crystal is level with a foe's chest, so the bolts fly at the foes, not over them.
   const staff = joint(j.handR, 0, -0.05, 0.02);
   const STAFF_PITCH = 1.25, STAFF_R = 0.026;
+  /** A power grip carries a staff diagonally across the palm, easing the forearm and wrist off their joint stops. */
+  const POWER_GRIP = 0.33;
   staff.rotation.x = STAFF_PITCH;
   const GRIP = 0.44;
   /** the staff's foot along it from the fist (its ferrule's tip) */
@@ -1257,7 +1259,7 @@ export function* mageSteps(look: HeadSpec = headFor('mage')): ModelSteps {
     // (a floor sit turns the staff in all three axes: the standing grip put back before it is posed again)
     staff.rotation.set(STAFF_PITCH + 1.75 * aim, 0, 0);
     // (the haft sits in the fist, the hand on its wrist)
-    if (armed) seat(handR, staff, STAFF_R);
+    if (armed) seat(handR, staff, STAFF_R, POWER_GRIP);
     if (a) {
       const k = a.t;
       if (a.name === 'cast' && !fp) {
@@ -1526,10 +1528,10 @@ export function* mageSteps(look: HeadSpec = headFor('mage')): ModelSteps {
     const gripped = armed && staffDown < STAFF_LET_GO;
     if (!fp && st.dead < 0) {
       fitArm(j, true, undefined, body);
-      slant = fitArm(j, false, gripped ? gripTurn(handR, staff, _vr) : undefined, body, gripped ? SLANT : undefined).slant;
+      slant = fitArm(j, false, gripped ? gripTurn(handR, staff, _vr, POWER_GRIP) : undefined, body, gripped ? SLANT : undefined).slant;
     }
     // (the haft seated in the fist as the hand holds it, diagonal across the palm by the slant the arm took)
-    if (armed) seat(handR, staff, STAFF_R, slant);
+    if (armed) seat(handR, staff, STAFF_R, POWER_GRIP + slant);
     if (armed && st.sit) footOutOfFloor(staff, STAFF_FOOT);
     if (armed && staffDown > 0) layStaff(ramp(staffDown, STAFF_DOWN[0], STAFF_DOWN[1]));
     else {
@@ -1566,7 +1568,7 @@ export function* mageSteps(look: HeadSpec = headFor('mage')): ModelSteps {
     // the right hand closes round the staff wherever the arm has taken it
     root.updateMatrixWorld(true);
     // (let go of it once it's laid down)
-    if (gripped) hold(handR, _hd.set(0, 1, 0).transformDirection(staff.matrixWorld), STAFF_R, undefined, slant);
+    if (gripped) hold(handR, _hd.set(0, 1, 0).transformDirection(staff.matrixWorld), STAFF_R, undefined, POWER_GRIP + slant);
     else if (armed) poseHand(handR, 0.35, 0.1);
     wrists.L.bend(handL.vis);
     wrists.R.bend(handR.vis);
