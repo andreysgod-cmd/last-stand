@@ -381,7 +381,8 @@ const SWING_HOLD = 0.7, SWING_OUT = 0.4;
 const TWO_OUT = 0.45, ONE_OUT = 0.3, OUT_REST = 0.2;
 /** Through the eyes, how long a dual wielder's cut takes to come from where its hand was, and its other hand to go
  *  back to rest from where its own cut left it (s) */
-const DUAL_BEGIN = 0.08, DUAL_BACK = 0.22;
+// The off hand still reaches the blow before contact at 0.12 s, without covering its 20 cm trip in only five frames.
+const DUAL_BEGIN = 0.12, DUAL_BACK = 0.22;
 /** Through the eyes, how long a one-hander takes back to its rest out of Steel Tempest's spin (s): a body settling out
  *  of a second's spin, slower than out of a cut (as fast, 0.3 s, its blade swept up through the view at 15 m/s, as
  *  fast as a blow and unlit, after the trail) */
