@@ -124,6 +124,9 @@ const ELBOW_UP = -0.08;
  *  the line that no elbow in line with it was level); and how fast it goes back after the loose (1/s: let go at once, the
  *  elbow jumped 38 cm in a frame as the follow-through ended) */
 const DRAW_GIRDLE: [number, number] = [35, -25], GIRDLE_BACK = 6;
+/** A steep upward shot already raises the draw shoulder with the tilted trunk. Remove that share from the explicit
+ *  girdle raise so the shoulder blade does not lift the arm a second time past its range. */
+const UP_GIRDLE_RELIEF = 0.55;
 /** how much the draw arm's elbow keeps to where it's sent (armIK.ts `keep`: degrees of the ranges; under the 1 a cm it
  *  costs to move it, it stayed where it was until that went out of range, then jumped round) */
 const DRAW_KEEP = 150;
@@ -908,7 +911,8 @@ export function* rangerSteps(look: HeadSpec = headFor('ranger')): ModelSteps {
     // out with the elbow in line behind the arrow, and the elbow went round behind the neck instead; left to find the roll
     // itself, the solver looked only near where the elbow was)
     if (tilt) _q2.premultiply(_qt.setFromAxisAngle(_rx.set(0, -1, 0).applyQuaternion(_q2), tilt));
-    solveArm(j, false, { wrist: _ra.copy(stringAt).multiplyScalar(s * w).applyQuaternion(_q2).negate().add(at), hand: _q2, ease: w < 1 ? { rest: HANG_R, w } : undefined, pole, keep: DRAW_KEEP, wristW: drawK > 0 ? DRAW_WRIST : 0, girdle, girdleSet: drawK > 0.01 ? [DRAW_GIRDLE[0] * drawK, DRAW_GIRDLE[1] * drawK] : undefined, body, maxMove: dt && v ? v * dt : undefined,
+    const upwardRelief = Math.max(0, lastPitch) * 180 / Math.PI * UP_GIRDLE_RELIEF;
+    solveArm(j, false, { wrist: _ra.copy(stringAt).multiplyScalar(s * w).applyQuaternion(_q2).negate().add(at), hand: _q2, ease: w < 1 ? { rest: HANG_R, w } : undefined, pole, keep: DRAW_KEEP, wristW: drawK > 0 ? DRAW_WRIST : 0, girdle, girdleSet: drawK > 0.01 ? [Math.max(0, DRAW_GIRDLE[0] * drawK - upwardRelief), DRAW_GIRDLE[1] * drawK] : undefined, body, maxMove: dt && v ? v * dt : undefined,
       roll: w > 0.5 && HOOK_ROLL ? { axis: _rx.set(1, 0, 0).applyQuaternion(_q2), range: HOOK_ROLL * smooth(clamp((w - ROLL_FADE[0]) / (ROLL_FADE[1] - ROLL_FADE[0]), 0, 1)), at } : undefined, glide: w > 0.5 && HOOK_ROLL ? 1 - Math.exp(-GLIDE * dtNow) : undefined,
       maxJerk: dt && v ? ELBOW_ACC * dt * dt : undefined });
     updateJoints(root);
