@@ -485,7 +485,8 @@ const SW2_EDGE = [0.9, 1.3];
  *  leading the turn (he turns to his left: palm up, as a forehand's). (Spun in the right hand alone, the arms flung
  *  out to either side, the left hand let go of it.) */
 const SPIN2_AT = new Vec3(-0.15, -0.2, 0.42), SPIN2_DIR = new Vec3(-0.5, 0.3, 0.8).normalize();
-const SPIN2_FLAT = new Vec3(0, 1, 0);
+// Rolled fourteen degrees about the haft from straight up: the lower fist stays in line with its forearm through the spin.
+const SPIN2_FLAT = new Vec3(-0.197, 0.974, -0.113).normalize();
 const SW_TILT: Keys = [[0, 0.08], [0.45, 0.12], [0.7, -0.02], [1, -0.1]];
 
 // --- Power Strike (third person), keyed over its 1.5s cast, the blow at 0.9 (the skill's fireAt): a step in
@@ -2910,7 +2911,7 @@ export function* warriorSteps(look: HeadSpec = headFor('warrior')): ModelSteps {
     }
     // (the weapons in his hands are swung through a strike and its follow-through, for the trail they leave)
     struck.length = 0;
-    if (a && STRIKES.has(a.name)) {
+    if ((a && STRIKES.has(a.name)) || (lastName === 'spin' && fade.weight > 0.05)) {
       if (held) struck.push(bladeR);
       if (offHeld) struck.push(bladeL);
     }
@@ -4289,6 +4290,10 @@ export function* warriorSteps(look: HeadSpec = headFor('warrior')): ModelSteps {
     if (!gloved) { wrapL(); wrapR(); }
 
     if (dt > 0) for (const f of furs) f.update(dt);
+
+    // Trails are sampled before the renderer updates matrices. Keep their blade endpoints on the weapon pose from
+    // this frame, including the weapon-placed two-handed spin.
+    if (struck.length) root.updateMatrixWorld(true);
 
     // the blade's fuller glows while a skill charges
     edge.emissiveIntensity = (st.charge || 0) * 1.5;

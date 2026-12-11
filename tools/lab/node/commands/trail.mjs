@@ -8,7 +8,7 @@ import { WEAPON_STYLES, SETUP_OPTIONS, COMMON_OPTIONS } from '../optionKit.mjs';
  *  with the body, its weapons unswung */
 const TRAIL_STRIKES = [
   'cleave@oneHanded', 'cleave@shield', 'cleave@twoHanded', 'cleave@dual', 'powerStrike@twoHanded',
-  'crescent@twoHanded', 'tempest@shield', 'twinFangs@dual',
+  'crescent@twoHanded', 'tempest@shield', 'tempest@twoHanded', 'twinFangs@dual',
 ];
 
 /** A strike as `trail --strikes` writes it (`cleave@twoHanded`): its skill, and the way the weapons are held for it. */
