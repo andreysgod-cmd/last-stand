@@ -178,6 +178,8 @@ const SHOULDER_AT = new Vec3(-0.22, 0.14, 0.3), SHOULDER_DIR = new Vec3(0.06, 0.
 const SHOULDER_POLE = new Vec3(-0.2, -1, -0.3), SHOULDER_AFTER = 2, SHOULDER_LIFT = 0.6;
 /** a move begun from the shoulder carry fades in over this long (s) */
 const OFF_SHOULDER = 0.3;
+/** A two-hander needs longer than a one-handed cut to carry its distant tip into a new move without a one-frame jump. */
+const TWO_MOVE_IN = 0.22;
 const _backQ = new Quat(), _backDir = new Vec3(), _backFlat = new Vec3();
 const _backPole = new Vec3();
 /** Through the eyes (tuned live in a dev build, `--tune warriorEyes.shoulder=...`): the right arm's shoulder in the
@@ -2933,7 +2935,7 @@ export function* warriorSteps(look: HeadSpec = headFor('warrior')): ModelSteps {
     // flicked the axe off the shoulder into its raise, its tip's way turning 37 cm in a frame)
     // (a fist's move fades in fast: its punch was 0.24 s, less with Frenzy, and faded in over 0.14 s from arms hanging,
     // both arms were half raised and reaching at its blow, the guard nowhere, an adversarial review's "zombie")
-    const fadeIn = !raw ? 0.14 : chain && alternates(raw.name) ? 0.08 : shouldered > 0.5 ? OFF_SHOULDER : FISTED.has(raw.name) ? FIST_IN : 0.14;
+    const fadeIn = !raw ? 0.14 : chain && alternates(raw.name) ? 0.08 : shouldered > 0.5 ? OFF_SHOULDER : FISTED.has(raw.name) ? FIST_IN : two ? TWO_MOVE_IN : 0.14;
     if (began) fade.cut(fadeIn, legsFade);
     else if (ended && !inTail) { fade.cut(lastName === 'spin' ? SPIN_BACK : 0.3, legsFade); if (!fp && two) backFrom(); }
     if (raw) backOut = false;
