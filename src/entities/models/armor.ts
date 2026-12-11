@@ -513,7 +513,9 @@ export class Skirt {
     for (let i = 0; i < this.cols; i++) {
       const a = this.ang[i], sx = Math.sin(a), cz = Math.cos(a);
       const wl = clamp(0.5 + sx * 0.9, 0, 1);
-      const legPush = (fL * wl + fR * (1 - wl)) * cz;
+      // While sat the thighs are near level. Their standing swing would rotate every column out into a stiff bell;
+      // let the collision drape carry the cloth over the thighs instead, then let it fall under its own cut.
+      const legPush = (fL * wl + fR * (1 - wl)) * cz * (1 - settle);
       // (no flutter sat: its few millimetres tipped the drape between his raised knees from one side to the other
       // every 2 s, 54 cm by a fire)
       const flutter = Math.sin(t * 3 + a * 3) * 0.015 * (1 - settle);
