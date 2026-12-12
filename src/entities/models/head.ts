@@ -946,7 +946,10 @@ function looseLocks(surface: Head['surface'], rng: () => number, skullC: Vec3, o
         // (carrying on the way it left the head at first, then hanging)
         const carry = (1 - t) ** 2 * 18 * HEAD_MM;
         const p = last.clone().addScaledVector(lead, carry).addScaledVector(o, flare + flick + R * Math.cos(phi)).addScaledVector(tg, R * Math.sin(phi));
-        p.y = last.y - fall * t + flick * 0.7;
+        // Side locks may curl upward around the face, but the back's tips fall into the collar. Giving every lock the
+        // same upward flick made one seeded back-right clump stand above the skull in three-quarter views.
+        const endLift = kind < 0.64 ? 0.45 : 0.12;
+        p.y = last.y - fall * t + flick * endLift;
         pushOut(p, 3 + layer * 2.5);
         pts.push(p);
       }
