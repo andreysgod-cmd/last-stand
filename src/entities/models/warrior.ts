@@ -229,6 +229,8 @@ const BARE_CUFF = -0.204;
 /** how far (rad) a fist's forearm is turned about its length to the fist's knuckles through the eyes: a forearm turns
  *  its hand over about 170 degrees from palm up to palm down (`rollForearm`) */
 const FOREARM_ROLL = 1.4;
+/** Through the eyes the shield's quiet carry: still low at the left edge, but enough of its rim remains in view. */
+const FP_SHIELD_REST = 0.18;
 const _er = new Vec3(), _ed = new Vec3(), _ef = new Vec3(), _tf = new Vec3();
 const _rf = new Vec3(), _lf = new Vec3();
 /** the way a move through the eyes turns each one-hander's flat (the right's, the left's), and where a swing puts each
@@ -2800,7 +2802,11 @@ export function* warriorSteps(look: HeadSpec = headFor('warrior')): ModelSteps {
     else if (!freeR) { j.shoulderR.rotation.x += -0.3 * (1 - runK); j.shoulderR.rotation.z += -0.1; j.elbowR.rotation.x += -0.8 * (1 - runK) - RUN_BEND * runK; }
     // shield carried low at the side, the arm held a little out so it clears the leg, and bent further at a run; a
     // second weapon held like the first, mirrored
-    if (shield.visible) { j.shoulderL.rotation.z += 0.2; j.elbowL.rotation.x += -0.35 - RUN_SHIELD_BEND * runK; }
+    if (shield.visible) {
+      j.shoulderL.rotation.z += 0.2;
+      j.elbowL.rotation.x += -0.35 - RUN_SHIELD_BEND * runK;
+      if (fp) { j.shoulderL.rotation.x -= 0.12; j.elbowL.rotation.x -= 0.18; }
+    }
     else if (offHeld) { j.shoulderL.rotation.x += -0.3 * (1 - runK); j.shoulderL.rotation.z += 0.1; j.elbowL.rotation.x += -0.8 * (1 - runK) - RUN_BEND * runK; }
     // through the eyes the weapons are held higher and further out, or the hands sit below the frame
     if (fp && !freeR) {
@@ -2809,7 +2815,7 @@ export function* warriorSteps(look: HeadSpec = headFor('warrior')): ModelSteps {
       j.shoulderR.rotation.x += S[0]; j.elbowR.rotation.x += S[1]; j.handR.rotation.x += S[2]; j.handR.rotation.z += S[3]; j.shoulderR.rotation.z += S[4];
       if (offHeld) { j.shoulderL.rotation.x += S[0]; j.elbowL.rotation.x += S[1]; j.handL.rotation.x += S[2]; j.handL.rotation.z -= S[3]; j.shoulderL.rotation.z -= S[4]; }
     }
-    let guard = 0;   // 0: shield at the side, 1: in front
+    let guard = fp && shield.visible ? FP_SHIELD_REST : 0;   // 0: shield at the side, 1: in front
     // standing, at the ready: the blade raised before the body, the shield half up, a second blade the mirror of the first, a two-hander across the body
     if (!fp) {
       const ia = 1 - Math.min(1, move * 2), sway = Math.sin(t * 0.7) * 0.03;
