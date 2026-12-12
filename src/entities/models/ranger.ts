@@ -971,7 +971,10 @@ export function* rangerSteps(look: HeadSpec = headFor('ranger')): ModelSteps {
     const stowWanted = !a && (st.nocked ?? 1) <= 0 && strung > 0;
     const drawBusy = Boolean(a) || stowT >= 0 || stowWanted || free > 0.01;
     drawPump = damp(drawPump, drawBusy ? 0 : 1, DRAW_PUMP_RATE, dt);
-    walkCycle(j, st.phase, st.move, { run: true, arm: 0.25, stride: 0.5, dir: st.moveDir ?? 1, pump: drawPump, pumpL: 0 });
+    const swung = walkCycle(j, st.phase, st.move, { run: true, arm: 0.4, stride: 0.5, dir: st.moveDir ?? 1, pump: drawPump, pumpL: 0 });
+    // A free draw hand follows the forearm instead of staying locked in the rig's resting turn. Countering a share of
+    // the forearm's swing keeps the wrist soft while the shoulder carries the hand up and down through the stride.
+    j.handR.rotation.x -= swung.forearmR * 0.35 * drawPump;
     const shooting = a?.name === 'bow' && a.draw !== undefined, loosed = shooting && a.loosed !== undefined;
     // what follows a release (0..1), the draw (0..1 of its time) and how far that pulls the string
     const after = loosed ? clamp((a.t - 0.55) / 0.45, 0, 1) : -1, k = shooting ? a.draw! : 0;
