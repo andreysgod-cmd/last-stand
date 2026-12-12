@@ -910,7 +910,9 @@ export function* rangerSteps(look: HeadSpec = headFor('ranger')): ModelSteps {
     if (tilt) _q2.premultiply(_qt.setFromAxisAngle(_rx.set(0, -1, 0).applyQuaternion(_q2), tilt));
     solveArm(j, false, { wrist: _ra.copy(stringAt).multiplyScalar(s * w).applyQuaternion(_q2).negate().add(at), hand: _q2, ease: w < 1 ? { rest: HANG_R, w } : undefined, pole, keep: DRAW_KEEP, wristW: drawK > 0 ? DRAW_WRIST : 0, girdle, girdleSet: drawK > 0.01 ? [DRAW_GIRDLE[0] * drawK, DRAW_GIRDLE[1] * drawK] : undefined, body, maxMove: dt && v ? v * dt : undefined,
       roll: w > 0.5 && HOOK_ROLL ? { axis: _rx.set(1, 0, 0).applyQuaternion(_q2), range: HOOK_ROLL * smooth(clamp((w - ROLL_FADE[0]) / (ROLL_FADE[1] - ROLL_FADE[0]), 0, 1)), at } : undefined, glide: w > 0.5 && HOOK_ROLL ? 1 - Math.exp(-GLIDE * dtNow) : undefined,
-      maxJerk: dt && v ? ELBOW_ACC * dt * dt : undefined });
+      // Fetch and reload cross the held-back pose's range edge. Keep the speed cap there rather than letting the elbow
+      // give way in one 30–52 cm frame; the small temporary excess unwinds over the following swing.
+      maxJerk: dt && v ? ELBOW_ACC * dt * dt : undefined, slack: 20 });
     updateJoints(root);
   };
 

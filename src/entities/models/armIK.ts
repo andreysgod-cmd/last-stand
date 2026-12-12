@@ -510,7 +510,8 @@ function solveArmScript(j: Joints, left: boolean, g: ArmGoal): ArmResult {
     } else _e0.copy(prev);
     const far = (): boolean => _E.distanceTo(_e0) > cap || (!!was && _mv.copy(_E).sub(_e0).distanceTo(was) > jerk);
     if (far()) {
-      const d = Math.atan2(Math.sin(best - phiP), Math.cos(best - phiP)), ob = over(), slack = jerk ? SWING_SLACK : g.slack ?? REACH_SLACK;
+      const d = Math.atan2(Math.sin(best - phiP), Math.cos(best - phiP));
+      const ob = over(), slack = g.slack ?? (jerk ? SWING_SLACK : REACH_SLACK);
       let lo = 0, hi = 1;
       for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2; at(phiP + d * mid); if (far()) hi = mid; else lo = mid; }
       // (further, past the cap, as far as the ranges need: held back, an elbow swinging up over the shoulder for the quiver
