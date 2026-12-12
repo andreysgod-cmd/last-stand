@@ -294,9 +294,12 @@ function holdsOn(lies: LaidLeaves, state: MapLeaves, holds: Holds): Holds {
   const up = keyed(HOLD.up) * lies.half;
   const { left, right } = holds;
   left.tip = right.tip = fold.lean;
-  left.turn = fold.turns[0] * HOLD.turned;
+  // The two end leaves are pulled apart by the hands together. Average their small numerical timing difference so
+  // one elbow cannot make its full turn several frames before the other while the concertina is opening.
+  const endTurn = (Math.abs(fold.turns[0]) + Math.abs(fold.turns[last])) / 2 * HOLD.turned;
+  left.turn = Math.sign(fold.turns[0]) * endTurn;
   leafPoint(lies, 0, inFrom, up, left.at);
-  right.turn = fold.turns[last] * HOLD.turned;
+  right.turn = Math.sign(fold.turns[last]) * endTurn;
   leafPoint(lies, last, lies.leaf - inRight, up + UNEVEN.up * apart, right.at);
   left.lean = keyed(HOLD.lean);
   left.splay = keyed(HOLD.splay);
