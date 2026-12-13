@@ -180,6 +180,12 @@ export function portraitAlone(id: Who): Promise<HTMLCanvasElement | null> {
   return new Promise((done) => waiting.set(id, [...(waiting.get(id) ?? []), done]));
 }
 
+/** Start fetching the code needed to build `ids` without building any models yet. The library can do this while the
+ *  player reads the Study list, so the first hovered foe does not also wait on its split chunk. */
+export function preloadFoePortraits(ids: readonly EnemyId[]): void {
+  for (const id of ids) if (!foeLoaded(id)) void loadFoe(id);
+}
+
 /** One picture alone queued (one of the folk's, for his card; a curio's, for the curios menu; a foe's, for its
  *  plate): the guide's are made once the guide is opened, not because he was talked to or traded with, or a foe was
  *  studied. */

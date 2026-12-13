@@ -33,6 +33,7 @@ import { initLearnt, learntFrame } from './learnt';
 import { drawStudy } from './studySheet';
 import { studyBarPlant } from './studyHudSheet';
 import { placeTrack, unplaceTrack } from './trackPlace';
+import { preloadFoePortraits } from '../../guide/portraits';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string, root: ParentNode = document): T => root.querySelector<T>(s)!;
 
@@ -94,8 +95,10 @@ const lockedWhy = (id: EnemyId): string => (ENEMIES[id].boss ? 'Beat it first' :
 
 /** The Study tab's list drawn. */
 function render(): void {
+  const rows = studyList();
+  preloadFoePortraits(rows.map(({ id }) => id));
   const list = $('#study .sd-list');
-  list.replaceChildren(...studyList().map(({ id, open }) => {
+  list.replaceChildren(...rows.map(({ id, open }) => {
     const def = INSIGHT_DEFS[id]!, k = known(id), { read, books } = studyLength(id);
     const b = document.createElement('button');
     b.className = 'sd-foe' + (open ? '' : ' locked') + (id === picked ? ' picked' : '');
