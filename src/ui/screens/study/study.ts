@@ -94,8 +94,17 @@ const lockedWhy = (id: EnemyId): string => (ENEMIES[id].boss ? 'Beat it first' :
 
 /** The Study tab's list drawn. */
 function render(): void {
+  const rows = studyList().sort((a, b) => Number(ENEMIES[a.id].boss) - Number(ENEMIES[b.id].boss));
+  let bosses = false;
   const list = $('#study .sd-list');
-  list.replaceChildren(...studyList().map(({ id, open }) => {
+  list.replaceChildren(...rows.flatMap(({ id, open }) => {
+    let heading: HTMLElement | null = null;
+    if (ENEMIES[id].boss && !bosses) {
+      bosses = true;
+      heading = document.createElement('h3');
+      heading.className = 'sd-group';
+      heading.textContent = 'Bosses';
+    }
     const def = INSIGHT_DEFS[id]!, k = known(id), { read, books } = studyLength(id);
     const b = document.createElement('button');
     b.className = 'sd-foe' + (open ? '' : ' locked') + (id === picked ? ' picked' : '');
@@ -122,7 +131,7 @@ function render(): void {
       render();
     });
     cardOnRow(b, id, foeName(id));
-    return b;
+    return heading ? [heading, b] : [b];
   }));
   const go = $<HTMLButtonElement>('#study .sd-go');
   // (never disabled: pressed with no foe picked it says so in the line over it, whose room is kept; from Kenneth,

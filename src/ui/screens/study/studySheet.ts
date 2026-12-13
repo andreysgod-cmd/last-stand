@@ -134,6 +134,9 @@ const STUDY_LIST: Sheet = [
   { at: '.sd-list', flex: true, scrolls: 'bar', box: () => ({ direction: 'row', wrap: true, alignContent: 'start',
     gap: CARD_GAP, overflow: 'scroll', padding: [0, LIST_BAR, 0, 0], shrink: 1, minHeight: 0,
     maxHeight: SHORT() ? innerHeight * 0.48 : fromCss(innerHeight * 0.7) }) },
+  { at: '.sd-group', box: { basis: '100%', width: '100%', margin: [8, 0, 0, 0], border: [0, 0, 1, 0], shrink: 0 },
+    look: { border: alpha(FRAME, 0.35) }, text: () => ({ face: 'display', weight: 700,
+      size: readable(14, 12), spacing: 1.68, color: accent(), whole: true }) },
   {
     at: '.sd-foe',
     flex: true,
