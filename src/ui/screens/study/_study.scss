@@ -49,6 +49,9 @@ body.touch .sd-tab .k { display: none; }
 .sd-list { display: grid; grid-template-columns: repeat($sd-across, minmax(0, 1fr)); gap: $sd-gap;
   max-height: calc(70vh / var(--ui, 1)); overflow-y: auto;
   padding-right: 4px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba($frame, .55) $panel; }
+.sd-group { grid-column: 1 / -1; margin: 8px 0 0; color: var(--accent); font: 700 readable(14px, 12px) var(--font-display);
+  letter-spacing: .12em; text-transform: uppercase; border-bottom: 1px solid rgba($frame, .35); }
+.sd-group:first-child { margin-top: 0; }
 @media (max-width: 560px) { .sd-list { grid-template-columns: minmax(0, 1fr); } }
 // (each card two lines: its name and what's left of it, then its bonus and its time)
 .sd-foe { display: flex; flex-direction: column; gap: 2px; }

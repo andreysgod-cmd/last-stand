@@ -33,6 +33,8 @@ import { initLearnt, learntFrame } from './learnt';
 import { drawStudy } from './studySheet';
 import { studyBarPlant } from './studyHudSheet';
 import { placeTrack, unplaceTrack } from './trackPlace';
+import { BIOMES, BIOME_IDS, type BiomeId } from '../../../data/biomes';
+import { foes } from '../../guide/foes';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string, root: ParentNode = document): T => root.querySelector<T>(s)!;
 
@@ -94,8 +96,20 @@ const lockedWhy = (id: EnemyId): string => (ENEMIES[id].boss ? 'Beat it first' :
 
 /** The Study tab's list drawn. */
 function render(): void {
+  const listed = foes();
+  const metIn = new Map<EnemyId, BiomeId>([...listed.common, ...listed.bosses].map((foe) => [foe.id, foe.biome]));
+  const rows = studyList().sort((a, b) => BIOME_IDS.indexOf(metIn.get(a.id)!) - BIOME_IDS.indexOf(metIn.get(b.id)!));
+  let group: BiomeId | null = null;
   const list = $('#study .sd-list');
-  list.replaceChildren(...studyList().map(({ id, open }) => {
+  list.replaceChildren(...rows.flatMap(({ id, open }) => {
+    const biome = metIn.get(id)!;
+    let heading: HTMLElement | null = null;
+    if (biome !== group) {
+      group = biome;
+      heading = document.createElement('h3');
+      heading.className = 'sd-group';
+      heading.textContent = BIOMES[biome].title;
+    }
     const def = INSIGHT_DEFS[id]!, k = known(id), { read, books } = studyLength(id);
     const b = document.createElement('button');
     b.className = 'sd-foe' + (open ? '' : ' locked') + (id === picked ? ' picked' : '');
@@ -122,7 +136,7 @@ function render(): void {
       render();
     });
     cardOnRow(b, id, foeName(id));
-    return b;
+    return heading ? [heading, b] : [b];
   }));
   const go = $<HTMLButtonElement>('#study .sd-go');
   // (never disabled: pressed with no foe picked it says so in the line over it, whose room is kept; from Kenneth,
