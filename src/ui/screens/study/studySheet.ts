@@ -56,6 +56,7 @@ const xSide = (): number => (TOUCH() ? fromCss(44) : 34);
 
 /** The menu's box, its X, its title and tabs on one line along the top, and its note. */
 const BOX: Sheet = [
+  { at: '#study.covered', box: { display: 'none' } },
   { at: '.sd-box', box: () => ({ position: 'relative', width: boxWidth(), maxHeight: windowShare(0.94).h, gap: 8 }),
     text: { align: 'start' } },
   {

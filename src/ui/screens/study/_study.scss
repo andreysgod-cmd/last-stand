@@ -17,6 +17,7 @@ $sd-gap: 6px;
 // (in the window's units over --ui: the box is zoomed by it, and its 94vw was 94% of the window times the UI's scale)
 .sd-box { position: relative; width: min(760px, calc(94vw / var(--ui, 1))); max-height: calc(94vh / var(--ui, 1));
   display: flex; flex-direction: column; gap: 8px; text-align: left; }
+#study.covered { visibility: hidden; }
 // (the title and the tabs on one line, the line under them; the X in the top right, as the curio spot's)
 .sd-head { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 20px; padding-right: 40px;
   border-bottom: 1px solid rgba($frame, .45); }

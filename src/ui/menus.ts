@@ -1966,5 +1966,8 @@ export function showPause(v: boolean): void {
       ? 'Your partners fight on: you go back to the sanctuary with them when the run ends.'
       : 'Playing together, the game goes on: your hero stands still until you resume.';
   }
+  // The pause screen owns the whole view. Keep a library menu ready underneath, but do not leave its cards and
+  // hover panels painted over Pause when Escape is pressed from Insights.
+  document.getElementById('study')?.classList.toggle('covered', v);
   $('#pause').classList.toggle('hidden', !v);
 }
