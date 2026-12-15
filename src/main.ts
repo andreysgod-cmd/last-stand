@@ -362,7 +362,8 @@ async function boot() {
   initQuestTracker();
   initCrestBlow();
   initHeroSelect({ choose: chooseHero, closed: heroSelectClosed });
-  const useSlot = whenWarm(['fight', 'heroes'], switchSaveSlot, READYING.slot);
+  // A save switch changes the lobby's hero. Entering a fight has its own warm-up.
+  const useSlot = whenWarm(['heroes'], switchSaveSlot, READYING.slot);
   initSaves({ use: useSlot });
   // cloud saves (loot/cloud.ts): slot 1 kept for every device; a download rebuilds slot 1's hero in the lobby
   initCloud({
@@ -1181,7 +1182,7 @@ function switchSaveSlot(n: number) {
 /**
  * Slot 1, played, changed under the game by the cloud (`classes`: the heroes whose copy came down). The hero in play,
  * if his copy came down, is built again from it at once: his programs are the lobby's own, warm. Left to wait for the
- * slot's switch (`useSlot`, which waits for the other heroes' programs and the fight's), the game played his old copy
+ * slot's switch (`useSlot`, which waits for the other heroes' programs), the game played his old copy
  * meanwhile, a slow device's warm-up long, and saved it over the download as he played (a bank, gear off the floor):
  * the cloud's change was lost on this device and then in the cloud (#556). Another class to play (the class last
  * played came down) still waits for its programs.
