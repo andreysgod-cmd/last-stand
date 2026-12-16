@@ -27,6 +27,7 @@ export interface LabelPrint {
   ink: string;
   word: string;
   lines: readonly string[];
+  layout?: 'oval' | 'band';
 }
 
 /** An atlas's grid of labels: its columns and rows (`labelOn` lays a label's uv into one of its cells). */
@@ -39,12 +40,12 @@ export interface LabelGrid {
  *  "not all labels need to be white", some dark or coloured, printed in gold or cream) */
 const PRINTS: readonly LabelPrint[] = [
   { paper: '#e8dcb8', ink: '#5a1a10', word: 'ALE', lines: ['BROWN & STRONG', 'BREWED IN THE VALE'] },
-  { paper: '#1c2a4a', ink: '#d8b45a', word: 'MEAD', lines: ['OF WILD HONEY', 'LAID DOWN THREE WINTERS'] },
+  { paper: '#1c2a4a', ink: '#d8b45a', word: 'MEAD', lines: ['OF WILD HONEY', 'LAID DOWN THREE WINTERS'], layout: 'oval' },
   { paper: '#efe4c8', ink: '#2a2a20', word: 'RYE', lines: ['TWICE DISTILLED', 'FROM THE HIGH FIELDS'] },
-  { paper: '#c8862a', ink: '#2a1408', word: 'CIDER', lines: ['DRY & STILL', 'OF THE ORCHARD'] },
+  { paper: '#c8862a', ink: '#2a1408', word: 'CIDER', lines: ['DRY & STILL', 'OF THE ORCHARD'], layout: 'band' },
   { paper: '#24402a', ink: '#e8dcb0', word: 'SLOE', lines: ['GIN OF SLOES', 'PICKED AFTER FROST'] },
-  { paper: '#6a1a18', ink: '#e6c878', word: 'PORT', lines: ['RUBY & SWEET', 'AGED IN OAK'] },
-  { paper: '#1a1714', ink: '#c8a050', word: 'BITTERS', lines: ['OF ROOTS & BARK', 'A FEW DROPS ONLY'] },
+  { paper: '#6a1a18', ink: '#e6c878', word: 'PORT', lines: ['RUBY & SWEET', 'AGED IN OAK'], layout: 'oval' },
+  { paper: '#1a1714', ink: '#c8a050', word: 'BITTERS', lines: ['OF ROOTS & BARK', 'A FEW DROPS ONLY'], layout: 'band' },
   { paper: '#e6d2a8', ink: '#3a2410', word: 'BRANDY', lines: ['FINE OLD', 'OF THE SOUTHERN VINES'] },
 ];
 
@@ -52,7 +53,7 @@ const PRINTS: readonly LabelPrint[] = [
  *  word, a device, small print. */
 function paint(context: CanvasRenderingContext2D, print: LabelPrint, k: number, columns: number, cell: number,
   rng: () => number): void {
-  const { paper, ink, word, lines } = print;
+  const { paper, ink, word, lines, layout } = print;
   const x0 = (k % columns) * cell, y0 = Math.floor(k / columns) * cell;
   context.save();
   context.translate(x0, y0);
@@ -73,38 +74,50 @@ function paint(context: CanvasRenderingContext2D, print: LabelPrint, k: number, 
     context.fill();
   }
   context.strokeStyle = ink;
-  context.lineWidth = 3;
-  context.strokeRect(7, 7, DRAWN - 14, DRAWN - 14);
-  context.lineWidth = 1;
-  context.strokeRect(12, 12, DRAWN - 24, DRAWN - 24);
   context.fillStyle = ink;
+  context.lineWidth = 3;
+  if (layout === 'oval') {
+    context.beginPath();
+    context.ellipse(DRAWN / 2, DRAWN * 0.34, 54, 30, 0, 0, Math.PI * 2);
+    context.stroke();
+  } else if (layout === 'band') {
+    context.fillRect(0, 37, DRAWN, 36);
+    context.fillRect(0, 28, DRAWN, 2);
+    context.fillRect(0, 78, DRAWN, 2);
+  } else {
+    context.strokeRect(7, 7, DRAWN - 14, DRAWN - 14);
+    context.lineWidth = 1;
+    context.strokeRect(12, 12, DRAWN - 24, DRAWN - 24);
+  }
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.font = `bold ${word.length > 8 ? 17 : word.length > 5 ? 22 : 30}px Georgia, 'Times New Roman', serif`;
-  context.fillText(word, DRAWN / 2, DRAWN * 0.42, DRAWN * 0.78);
+  if (layout === 'band') context.fillStyle = paper;
+  context.fillText(word, DRAWN / 2, DRAWN * (layout === 'oval' ? 0.36 : 0.42), DRAWN * (layout ? 0.72 : 0.78));
+  context.fillStyle = ink;
   // (a device over it: a star, a sheaf or a ring)
   context.beginPath();
-  if (k % 3 === 0) {
+  if (!layout && k % 3 === 0) {
     for (let p = 0; p < 10; p++) {
       const angle = (p / 10) * Math.PI * 2 - Math.PI / 2, r = p % 2 ? 4 : 9;
       context.lineTo(DRAWN / 2 + Math.cos(angle) * r, DRAWN * 0.2 + Math.sin(angle) * r);
     }
     context.closePath();
     context.fill();
-  } else if (k % 3 === 1) {
+  } else if (!layout && k % 3 === 1) {
     for (const lean of [-0.35, 0, 0.35]) {
       context.moveTo(DRAWN / 2, DRAWN * 0.27);
       context.lineTo(DRAWN / 2 + Math.sin(lean) * 14, DRAWN * 0.27 - Math.cos(lean) * 14);
     }
     context.lineWidth = 2;
     context.stroke();
-  } else {
+  } else if (!layout) {
     context.lineWidth = 2;
     context.arc(DRAWN / 2, DRAWN * 0.2, 8, 0, Math.PI * 2);
     context.stroke();
   }
   // (small print under a rule: two lines of words, and a third of numbers)
-  context.fillRect(DRAWN * 0.25, DRAWN * 0.56, DRAWN * 0.5, 1.5);
+  if (!layout) context.fillRect(DRAWN * 0.25, DRAWN * 0.56, DRAWN * 0.5, 1.5);
   context.font = `bold 8.5px Georgia, 'Times New Roman', serif`;
   lines.forEach((line, at) => context.fillText(line, DRAWN / 2, DRAWN * (0.66 + at * 0.09), DRAWN * 0.74));
   context.font = `italic 7.5px Georgia, 'Times New Roman', serif`;
