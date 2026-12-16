@@ -392,6 +392,8 @@ export function initInput(canvas: HTMLCanvasElement, keyboardTarget: (target: st
     // (a key pressed with Cmd is a shortcut's, Cmd+S's S, never a step: held by the game it walked him back and, its
     // keyup never heard, on and on, #535)
     if (e.metaKey && !meta(k) && !metaAsBefore) return;
+    // The browser owns Ctrl+S and may keep its keyup while the save dialog is open.
+    if (e.ctrlKey && e.key.toLowerCase() === 's') return;
     // (a key held is pressed once: the keyboard's repeats aren't presses, though the first keydown never came, as a
     // browser keeps the Esc that let the lock go and hands the page its repeats, #554)
     if (!input.down.has(k) && (!e.repeat || escAsBefore)) input.pressed.add(k);

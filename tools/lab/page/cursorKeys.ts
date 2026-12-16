@@ -7,9 +7,12 @@
 // S held under Cmd and both left held must be caught.
 import { input, readMetaAsBefore } from '../../../src/core/input';
 
-/** A key as the keyboard sends it to the page: its code, its key, whether Cmd is down with it. */
-function send(type: 'keydown' | 'keyup', code: string, key: string, metaKey: boolean): void {
-  window.dispatchEvent(new KeyboardEvent(type, { code, key, metaKey, bubbles: true }));
+/** A key as the keyboard sends it to the page, including any held shortcut modifier. */
+function send(
+  type: 'keydown' | 'keyup', code: string, key: string,
+  modifiers: Pick<KeyboardEventInit, 'metaKey' | 'ctrlKey'> = {},
+): void {
+  window.dispatchEvent(new KeyboardEvent(type, { code, key, ...modifiers, bubbles: true }));
 }
 
 /** what the canary's plant must leave, named in the problem it causes */
@@ -22,23 +25,39 @@ export function keysPart(canary: boolean): { text: string; problems: string[] } 
   const problems: string[] = [];
   readMetaAsBefore(canary);
   try {
-    send('keydown', 'KeyW', 'w', false);
+    send('keydown', 'KeyW', 'w');
     const walking = input.down.has('w');
-    send('keydown', 'MetaLeft', 'Meta', true);
-    send('keydown', 'KeyS', 's', true);
+    send('keydown', 'MetaLeft', 'Meta', { metaKey: true });
+    send('keydown', 'KeyS', 's', { metaKey: true });
     const sUnderCmd = input.down.has('s');
     // (W and S let go with Cmd down: a Mac's browser sends no keyup for either)
-    send('keyup', 'MetaLeft', 'Meta', false);
+    send('keyup', 'MetaLeft', 'Meta');
     const left = [...input.down].filter((k) => k === 'w' || k === 's');
-    send('keydown', 'KeyW', 'w', false);
+    send('keydown', 'KeyW', 'w');
     const again = input.down.has('w');
-    send('keyup', 'KeyW', 'w', false);
+    send('keyup', 'KeyW', 'w');
     if (!walking) problems.push('keys: W pressed was never held');
     if (sUnderCmd) problems.push('keys: the S of Cmd+S held as a step while Cmd was down');
     if (left.length) problems.push(`keys: ${left.join(' and ').toUpperCase()} ${KEYS_CANARY} was let go`);
     if (!again) problems.push('keys: W pressed again after Cmd was never held');
     lines.push(`keys: W held, Cmd+S, Cmd let go: ${left.length ? `${left.join(', ')} still held` : 'nothing held'}`
       + `${sUnderCmd ? ', S held under Cmd' : ''}; W again ${again ? 'held' : 'not held'}`);
+
+    input.down.clear();
+    input.pressed.clear();
+    send('keydown', 'ControlLeft', 'Control', { ctrlKey: true });
+    send('keydown', 'KeyS', 's', { ctrlKey: true });
+    // The browser dialog owns the S release. Control itself is still a usable key.
+    const controlHeld = input.down.has('controlleft');
+    send('keyup', 'ControlLeft', 'Control');
+    const shortcutMoved = input.down.has('s') || input.pressed.has('s');
+    send('keydown', 'KeyS', 's');
+    const ordinaryMoved = input.down.has('s') && input.pressed.has('s');
+    send('keyup', 'KeyS', 's');
+    if (!controlHeld) problems.push('keys: Control was never held');
+    if (shortcutMoved) problems.push('keys: Ctrl+S registered a movement step without its S keyup');
+    if (!ordinaryMoved) problems.push('keys: plain S stopped registering movement');
+    lines.push(`keys: Ctrl+S ${shortcutMoved ? 'registered' : 'skipped'} movement, plain S ${ordinaryMoved ? 'held' : 'not held'}`);
   } finally {
     readMetaAsBefore(false);
     input.down.clear();
