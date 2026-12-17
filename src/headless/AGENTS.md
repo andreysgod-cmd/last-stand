@@ -33,6 +33,8 @@ anything here. The rules across the game are the [root AGENTS.md](../../AGENTS.m
   call of a hero (his class too, for the loot rolled for him).
 - `swap/core/webgpu.ts`: `core/webgpu.ts` with nothing drawn: no place's point lights handed to an engine, no
   pipelines made, and `gpuDone` waits for nothing.
+- `swap/engine/api/changes.ts`: the fight queues no rendering changes, since it has no stage to drain them.
+  `lab fight --restarts` checks what an existing fight process retains as it starts another battleground.
 - `page.ts`: the little of a page the fight's modules read as they load (an address, a window's size, storage in
   memory, a blank canvas, an empty stylesheet), imported first. Nothing here draws.
 - `swap/<path>`: a module standing in for `src/<path>` in the server's build alone (the plugin in

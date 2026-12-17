@@ -22,6 +22,7 @@ export default {
       help: 'rooms to a worker thread, each a context of the fight\'s one script (1: a worker each)',
     },
     seconds: { kind: 'number', usage: 's', help: 'how long each room fights (10)' },
+    restarts: { kind: 'switch', help: 'measure retained buffers after eight starts in one room' },
     weigh: {
       kind: 'choice',
       choices: ['code', 'battleground', 'fight'],
@@ -33,7 +34,8 @@ export default {
     // (imported as it runs: the command line reads every command's module on each run)
     const { measureFight, weighFight, MELEE_FOE } = await import('../fightRooms.mjs');
     const biome = options.biome ?? 'forest';
-    const measure = options.weigh ? (asked) => weighFight(asked, options.weigh) : measureFight;
+    const measure = options.restarts ? (await import('../fightRestarts.mjs')).measureRestarts
+      : options.weigh ? (asked) => weighFight(asked, options.weigh) : measureFight;
     const { lines, problems } = await measure({
       biome,
       foe: options.foe ?? MELEE_FOE[biome],

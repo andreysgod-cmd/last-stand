@@ -9,6 +9,10 @@ sealed, its props rolled from the room's seed), holds a hero's copy in the middl
 at him are judged on his own game), spawns the wave's foes in a ring 12 m out and steps the fight 20 times a second
 (the snapshots' rate) for `--seconds`.
 
+`--restarts` alternates the forest and crypt eight times in one fight process. It collects garbage twice between
+starts and reports the heap and buffers still held. The buffer check compares the second and eighth starts, both
+in the Crypt, so the initial setup of either battleground is outside the measurement.
+
 It first weighs the server's code (`node/fightCode.mjs`): every built file's bytes charged to the source they were
 built from, off the build's source maps, by package and directory and its largest modules. A room holds its code's
 text on its heap (V8 keeps a script's source for its lazy compiles), so what the fight never runs costs every room
