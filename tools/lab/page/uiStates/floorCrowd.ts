@@ -14,7 +14,7 @@
 import { G } from '../../../../src/state';
 import { makeItem } from '../../../../src/loot/items';
 import {
-  clearGround, FLOOR_PLANTS, floorPlate, floorTagsShown, groundDrops, LASTS, setDropLeft, setFloorTags, throwItem,
+  addDrop, clearGround, FLOOR_PLANTS, floorPlate, floorTagsShown, groundDrops, LASTS, setDropLeft, setFloorTags, throwItem,
 } from '../../../../src/game/groundItems';
 import { drawnLabels, ORDER, type Label } from '../../../../src/ui/overlay/layer';
 import { tooltipBox } from '../../../../src/ui/tooltip';
@@ -34,6 +34,8 @@ const FEW = 3;
 const PLANT_ON_PLATE = 'on the plate';
 const PLANT_HOVER = 'hovering the folded pile';
 const PLANT_LATEST = 'not the next to go';
+const PLANT_OFFSCREEN = 'offscreen drops made a pile';
+const OFFSCREEN_DROPS = 6;
 /** frames run after each click or move, for the labels to be laid out and drawn */
 const SETTLE = 3;
 /** frames for the camera to glide to another view or zoom */
@@ -281,10 +283,13 @@ async function checkClosed(lab: Lab, tally: Tally, opened: RarityId[]): Promise<
   await pressAt(lab, spot.x, spot.y, 'mouse');
 }
 
-/** How many drops of `rarities` (every drop with none named) lie in front of the camera. */
+/** How many drops of `rarities` (every drop with none named) can have a tag in this view. */
 function onScreen(rarities: RarityId[] | null): number {
-  const before = (d: { x: number; z: number }): boolean => !project(d.x, groundHeight(d.x, d.z) + 0.5, d.z).behind;
-  return groundDrops().filter((d) => before(d) && (!rarities || rarities.includes(d.item.rarity))).length;
+  return groundDrops().filter((d) => {
+    if (rarities && !rarities.includes(d.item.rarity)) return false;
+    const s = project(d.x, groundHeight(d.x, d.z) + 0.5, d.z);
+    return !s.behind && (FLOOR_PLANTS.offscreenInPile || insideWindow({ ...s, w: 0, h: 0 }));
+  }).length;
 }
 
 /** The pile as each angle shows it, with what's open now (`rarities`' tags and the plate, or every tag and none). */
@@ -294,7 +299,7 @@ async function checkAngles(lab: Lab, tally: Tally, what: string, rarities: Rarit
     const reached = await aimAt(lab, angle);
     tally.expect(reached, `${what}: the camera ${angle.name}`, `${what}: the camera never got ${angle.name}`);
     const shown = floorLabels().length;
-    // (over the shoulder some drops lie behind the camera: those in front of it are the ones wanted)
+    // (over the shoulder only drops projected into this view are wanted)
     const wanted = onScreen(rarities) + (plate ? 1 : 0);
     const plateSaid = floorPlate() ? 'shown' : 'hidden';
     tally.expect(shown === wanted && !!floorPlate() === plate, `${what}, ${angle.name}: ${wanted} labels`,
@@ -393,6 +398,30 @@ async function checkNextToGo(lab: Lab, tally: Tally): Promise<void> {
   await lab.step(SETTLE);
 }
 
+/** One item at the hero and six beyond the sides of the current camera, still in front of it. */
+export async function stageOffscreenPile(lab: Lab): Promise<void> {
+  clearGround();
+  const p = G.player.pos;
+  const item = makeItem({ slot: 'weapon', rarity: 'rare', ilvl: 12, cls: G.player.cls });
+  addDrop({ id: 'floor-visible', item, x: p.x, z: p.z, fx: p.x, fz: p.z }, false);
+  let count = 0;
+  for (let distance = 2; distance <= 48 && count < OFFSCREEN_DROPS; distance += 2) {
+    for (const side of [-1, 1]) {
+      if (count === OFFSCREEN_DROPS) break;
+      const x = p.x + side * distance, z = p.z;
+      const s = project(x, groundHeight(x, z) + 0.5, z);
+      if (s.behind || (s.x > -40 && s.x < innerWidth + 40 && s.y > -40 && s.y < innerHeight + 40)) continue;
+      addDrop({ id: `floor-outside-${count++}`, item, x, z, fx: x, fz: z }, false);
+    }
+  }
+  await lab.step(SETTLE);
+}
+
+/** The visible tag should stay even when the floor holds enough items outside the view to make a pile. */
+export function readOffscreenPile(): { total: number; tags: number; plate: boolean } {
+  return { total: groundDrops().length, tags: floorTagsShown().length, plate: !!floorPlate() };
+}
+
 /** Every check, in the order a player meets them. */
 async function checkAll(lab: Lab, tally: Tally): Promise<void> {
   const drops = groundDrops().length;
@@ -412,6 +441,10 @@ async function checkAll(lab: Lab, tally: Tally): Promise<void> {
   await checkNextToGo(lab, tally);
   await checkTagsOff(lab, tally);
   await checkFew(lab, tally);
+  await stageOffscreenPile(lab);
+  const { total, tags, plate } = readOffscreenPile();
+  tally.expect(total === OFFSCREEN_DROPS + 1 && tags === 1 && !plate, 'one visible tag with six offscreen drops',
+    `${PLANT_OFFSCREEN} (drops ${total}, tags ${tags}, plate ${plate})`);
   await throwPile(lab, THROWN);
 }
 
@@ -421,6 +454,7 @@ const STATE: Steps = {
     FLOOR_PLANTS.tagsOnPlate = asked.canary;
     FLOOR_PLANTS.hoverFolded = asked.canary;
     FLOOR_PLANTS.plateLatest = asked.canary;
+    FLOOR_PLANTS.offscreenInPile = asked.canary;
     setFloorTags(true, false);
     await throwPile(lab, THROWN);
   },
@@ -428,6 +462,7 @@ const STATE: Steps = {
     FLOOR_PLANTS.tagsOnPlate = false;
     FLOOR_PLANTS.hoverFolded = false;
     FLOOR_PLANTS.plateLatest = false;
+    FLOOR_PLANTS.offscreenInPile = false;
     setFloorTags(true, false);
     clearGround();
   },
@@ -440,6 +475,7 @@ const STATE: Steps = {
     { name: PLANT_ON_PLATE, what: 'an opened rarity\'s tags laid on the plate' },
     { name: PLANT_HOVER, what: 'the folded pile\'s items hovered' },
     { name: PLANT_LATEST, what: 'the plate\'s clock telling the item lost last' },
+    { name: PLANT_OFFSCREEN, what: 'offscreen drops counted in the visible pile' },
   ]),
   /** each state the reviews name: folded, its next item to go a legendary 0:47 from it (its time in its colour), and
    *  an item hovered; two rarities open (one's tag hovered, its card), the same over the shoulder, and expanded whole */

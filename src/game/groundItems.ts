@@ -151,6 +151,8 @@ export const FLOOR_PLANTS = {
   shardIgnored: false,
   /** a shard reaching 120 px whatever the zoom, and a card laid over the other drops' shards: #1346's first way */
   wideShard: false,
+  /** offscreen drops count towards the displayed pile, as before #908 */
+  offscreenInPile: false,
 };
 
 interface Drop extends GroundDrop {
@@ -1023,6 +1025,11 @@ function collapse(): void {
   opened.clear();
 }
 
+/** Whether a projected label anchor lies inside the window (css px). */
+function inWindow(s: { x: number; y: number }): boolean {
+  return s.x >= 0 && s.x <= innerWidth && s.y >= 0 && s.y <= innerHeight;
+}
+
 /** The tags of `shown` laid from the lowest up, each clear of whatever was laid before it (`placed`, the plate among
  *  them when it shows) and inside the window: moved up past what it would lie on, or where that leaves the window,
  *  to the nearest free place in a row above or below (a phone held sideways stacked 25 tags up off its screen's
@@ -1035,7 +1042,7 @@ function stackTags(shown: { d: Drop; s: { x: number; y: number } }[], placed: Bo
     // (laid on the page, css px: the art's px at the lobby's scale)
     const w = el.size.w * u, h = el.size.h * u;
     // (a drop on the screen keeps its tag whole inside the window: by a narrow window's edge it hung half off it)
-    const onScreen = s.x >= 0 && s.x <= innerWidth && s.y >= 0 && s.y <= innerHeight;
+    const onScreen = inWindow(s);
     const x = onScreen ? Math.max(STACK_EDGE, Math.min(s.x - w / 2, innerWidth - STACK_EDGE - w)) : s.x - w / 2;
     const at = { x, y: onScreen ? Math.max(STACK_EDGE, s.y - h) : s.y - h, w, h };
     const gap = Math.max(2 * u, STACK_GAP);
@@ -1135,13 +1142,14 @@ function placeLabels(): void {
     if (!on) d.label.shown = false;
     return on;
   }).map((d) => ({ d, s: project(d.x, groundHeight(d.x, d.z) + 0.5, d.z) })).filter(({ d, s }) => {
-    if (s.behind) d.label.shown = false;
-    else {
+    if (!s.behind) {
       screenAt.set(d.id, { x: s.x, y: s.y });
       const shard = project(d.x, groundHeight(d.x, d.z) + SHARD_UP, d.z);
       shardAt.set(d.id, { x: shard.x, y: shard.y, reach: shardReach(d, shard) });
     }
-    return !s.behind;
+    const visible = !s.behind && (FLOOR_PLANTS.offscreenInPile || inWindow(s));
+    if (!visible) d.label.shown = false;
+    return visible;
   });
   const ratio = iconRatio();
   // tags off: the hovered drop alone shows, at its anchor
