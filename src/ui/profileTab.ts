@@ -66,13 +66,18 @@ function note(text: string): void {
  *  nothing says so. */
 function partItem(part: PartCost): HTMLLIElement {
   const item = document.createElement('li');
-  item.dataset.share = costKnown(part) ? String(shareOf(part)) : '';
-  const takes = part.on - part.off;
-  const share = costKnown(part) ? `${Math.round(shareOf(part))}%` : 'too little to tell';
   const name = part.name.replace(/ \(\d+\)$/, '');
-  const reading = `${takes.toFixed(1)} ms (${share})`;
-  item.textContent = `${name}: ${reading}`;
-  if (costKnown(part)) Object.assign(item.dataset, { part: name, reading });
+  const takes = part.on - part.off;
+  if (part.lost || !Number.isFinite(takes)) {
+    item.textContent = `${name}: not measured`;
+  } else if (takes <= 0 || !costKnown(part)) {
+    item.textContent = `${name}: too little to tell`;
+  } else {
+    const share = shareOf(part);
+    const reading = `${takes.toFixed(1)} ms (${Math.round(share)}%)`;
+    item.textContent = `${name}: ${reading}`;
+    Object.assign(item.dataset, { part: name, reading, share: String(share) });
+  }
   return item;
 }
 
@@ -88,7 +93,7 @@ function rowItem(row: PartRow): HTMLLIElement {
 
 /** The costliest of the scene's parts as list items, then the page's: the frame's own breakdown where the engine
  *  timed one (its rows add up to the frame), else the parts taken out in turns. */
-function showParts(result: Profile): void {
+export function showParts(result: Profile): void {
   const list = $('.profile-parts');
   const scene = result.byParts
     ? partRows(result.byParts).slice(0, PARTS_SHOWN).map(rowItem)
