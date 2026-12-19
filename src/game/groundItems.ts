@@ -21,6 +21,7 @@ import { input, overPanels } from '../core/input';
 import { pointOf } from '../ui/altCursor';
 import { readCookie, writeCookie } from '../core/cookies';
 import { itemIconImage } from '../ui/itemIcons';
+import { itemGearArt } from '../ui/gearArt';
 import { Label, ORDER, labelAt, type LabelArt } from '../ui/overlay/layer';
 import { drawText, measure, OUTLINE, roundRect, svgImage, type Measured, type TextStyle } from '../ui/overlay/paint';
 import { uiScales } from '../ui/scale';
@@ -151,6 +152,8 @@ export const FLOOR_PLANTS = {
   shardIgnored: false,
   /** a shard reaching 120 px whatever the zoom, and a card laid over the other drops' shards: #1346's first way */
   wideShard: false,
+  /** the floor uses the fallback SVG even when the inventory art is loaded */
+  svgIconOnly: false,
 };
 
 interface Drop extends GroundDrop {
@@ -417,7 +420,9 @@ function dropArt(d: Drop, ratio: number): LabelArt {
   const pad = { top: 2, right: 8, bottom: 2, left: 4 };
   const inner = Math.max(icon, name.h);
   const w = 2 + pad.left + icon + gap + name.w + gap + clockWidth() + pad.right, h = 2 + pad.top + inner + pad.bottom;
-  const img = svgImage(itemIconImage(d.item, Math.ceil(icon * ratio)), () => d.label.show(dropArt(d, d.ratio)));
+  const repaint = (): void => { if (drops.get(d.id) === d) d.label.show(dropArt(d, d.ratio)); };
+  const painted = FLOOR_PLANTS.svgIconOnly ? null : itemGearArt(d.item, repaint);
+  const img = painted ?? svgImage(itemIconImage(d.item, Math.ceil(icon * ratio)), repaint);
   return {
     w, h,
     paint(c, s) {

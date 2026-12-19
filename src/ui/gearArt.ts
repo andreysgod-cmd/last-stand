@@ -76,7 +76,18 @@ export function gearArt(svg: SVGSVGElement, wait: (loading: Promise<void>) => vo
   if (!portrait && !svg.dataset.art) return;
   const i = portrait ? portraits.indexOf(svg.dataset.class ?? '') : Number(svg.dataset.art);
   if (i < 0 || !Number.isInteger(i) || (!portrait && i >= tiles.length)) return;
-  const school = svg.dataset.school as School | undefined;
+  return gearCutout(i, portrait, svg.dataset.school as School | undefined, wait);
+}
+
+/** The same painted gear tile the inventory uses, for a label drawn directly on a canvas. */
+export function itemGearArt(item: Item, repaint: () => void): HTMLCanvasElement | null {
+  const i = offsets.get(item.base);
+  if (i === undefined) return null;
+  return gearCutout(i, false, item.school, (loading) => { void loading.then(repaint); }, true)?.image ?? null;
+}
+
+function gearCutout(i: number, portrait: boolean, school: School | undefined,
+  wait: (loading: Promise<void>) => void, watchPending = false) {
   const key = (portrait ? 'portrait-' : 'item-') + i + (school ?? '');
   const ready = cutouts.get(key);
   if (ready) return { key, image: ready };
@@ -86,6 +97,8 @@ export function gearArt(svg: SVGSVGElement, wait: (loading: Promise<void>) => vo
     sheet = new Image();
     sheets.set(url, sheet);
     sheet.src = url;
+    wait(sheet.decode().catch(() => {}));
+  } else if (watchPending && !sheet.complete) {
     wait(sheet.decode().catch(() => {}));
   }
   if (!sheet.complete) return { key, image: null };
