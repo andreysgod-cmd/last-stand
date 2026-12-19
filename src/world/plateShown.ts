@@ -10,7 +10,7 @@ import { on } from '../events';
 import { studying } from '../game/study';
 import { lastStudied } from '../game/insights';
 import type { LitMaterial } from '../engine/api/index.ts';
-import { portraitAlone, portraitMade } from '../ui/guide/portraits';
+import { portraitAlone, portraitMade, retryPortrait } from '../ui/guide/portraits';
 import type { EnemyId } from '../data/enemies';
 import { engraveInSlices, engravingSource } from './foeEngraving';
 import { drawFoePlate, engravedAt } from './foePlate';
@@ -30,6 +30,14 @@ export const plateShown: { foe: EnemyId | null; figure: boolean; page: Writing |
 };
 /** the foe last asked for (a picture coming back for another is dropped) */
 let wanted: EnemyId = FIRST;
+/** A blank plate may be ready before the portrait, but must never erase a finished plate for the same foe. */
+function mayWrite(foe: EnemyId, page: Writing, hasPicture: boolean): boolean {
+  return wanted === foe && plateShown.page === page &&
+    (hasPicture || plateShown.foe !== foe || !plateShown.figure);
+}
+
+/** The lab can leave the first failed portrait as the old page did. */
+export const platePlant = { noRetry: false };
 
 /** a task's pause between the engraving's slices: the page draws its frames meanwhile */
 const nextTask = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
@@ -45,11 +53,11 @@ async function written(foe: EnemyId, picture: HTMLCanvasElement | null): Promise
   if (!page) return;
   const made = await plateWritten(foe, picture, PLATE_SIZE.w, PLATE_SIZE.h, SEED);
   if (!made?.plate) {
-    await writtenHere(foe, picture);
+    if (mayWrite(foe, page, !!picture)) await writtenHere(foe, picture);
     return;
   }
   const plate = made.plate;
-  if (wanted !== foe || plateShown.page !== page) {
+  if (!mayWrite(foe, page, made.figure)) {
     plate.close();
     return;
   }
@@ -69,8 +77,8 @@ async function writtenHere(foe: EnemyId, picture: HTMLCanvasElement | null): Pro
   if (source) {
     const { scale, pad } = engravedAt(source, PLATE_SIZE.w);
     engraved = await engraveInSlices(source, scale, pad, nextTask);
-    if (wanted !== foe || plateShown.page !== page) return;
   }
+  if (!mayWrite(foe, page, !!source)) return;
   page.write((cx, w, h) => {
     parchment(cx, w, h, SEED);
     drawFoePlate(cx, w, h, foe, source, engraved);
@@ -86,9 +94,19 @@ export function showPlate(foe: EnemyId): void {
   const made = portraitMade(foe);
   if (made || !plateShown.foe) void written(foe, made);
   if (made) return;
-  void portraitAlone(foe).then((picture) => {
-    if (wanted === foe && picture) void written(foe, picture);
-  });
+  const page = plateShown.page;
+  if (page) void writePortrait(foe, page);
+}
+
+/** One retry for a transient failure while the same plate is still wanted. */
+async function writePortrait(foe: EnemyId, page: Writing): Promise<void> {
+  let picture = await portraitAlone(foe);
+  if (!mayWrite(foe, page, true)) return;
+  if (!picture && !platePlant.noRetry) {
+    retryPortrait(foe);
+    picture = await portraitAlone(foe);
+  }
+  if (picture && mayWrite(foe, page, true)) await written(foe, picture);
 }
 
 /** The plate's page hung (the library's build, world/scrollShelf.ts): its first foe's frame and words written, its
